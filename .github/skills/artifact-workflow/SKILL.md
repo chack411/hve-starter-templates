@@ -156,18 +156,25 @@ The smoke check uses one `TEST` ID that the Lead reserves for the Cloud Engineer
 
 ### Approval for creating resources
 
-- `通常`: one `入力待ち（HIL）` right before provisioning. Show the resource list, region, SKUs, cost estimate, preview result, and cleanup command.
+- `通常`: one `入力待ち（HIL）` right before provisioning. Show the resource list, region, SKUs, cost estimate, preview result, any role assignments on existing resources, and the cleanup and revoke commands.
 - `短時間試作`: a kickoff request that names the `デプロイ先` is the user's approval to create the planned prototype resources, so there is no additional HIL. These guardrails apply:
   - Use one new, dedicated resource group or equivalent for this project and environment, tagged with the project name.
   - Deploy a non-production environment only: no real confidential or personal data and no custom domain or production traffic.
   - Use the lowest-cost or free SKUs that satisfy the ADR, and only the resources in `deployment-plan.md`.
   - Use the current signed-in CLI account and its default subscription. Record the subscription name, not credentials.
-  - Inside the dedicated group, create and update the planned resources freely, including redeploys and retries. Never modify or delete anything outside the group, and never run cleanup automatically.
+  - Inside the dedicated group, create and update the planned resources freely, including redeploys and retries. Never modify or delete anything outside the group, except the role assignment below, and never run cleanup automatically.
+  - Existing-resource role assignment: when the kickoff request names an existing resource that the app uses, for example an existing Foundry resource, and `deployment-plan.md` lists the assignment, add a role assignment on that resource. All of these must hold:
+    - The assignee is a managed identity created in the dedicated group.
+    - The scope is that resource only, not its resource group or subscription.
+    - The role is the least-privileged data-plane role the ADR needs, for example `Azure AI User` or `Cognitive Services OpenAI User`. Never Owner, Contributor, User Access Administrator, Role Based Access Control Administrator, or any role that can change the resource or grant access.
+    - Only add. Never change or remove existing role assignments, and never change the resource's settings.
+    - Record the revoke command in `deployment-plan.md`, because cleanup of the dedicated group does not remove this assignment.
 
   Do not stop for any of these. Skip that operation, finish what the guardrails allow, record the skipped operation with the reason and the command to run it later in `deployment-plan.md`, and carry it to 最終確認:
   - Sign-in or credential input is needed.
   - The deployment needs a resource, SKU, or region outside the plan, or a change to the architecture.
-  - An operation would change or delete a resource that existed before this lane, or delete a resource in the dedicated group.
+  - An operation would change or delete a resource that existed before this lane, other than the existing-resource role assignment above, or delete a resource in the dedicated group.
+  - A role assignment falls outside the existing-resource rule above, or the signed-in account lacks permission to create it.
   - The work leads toward a production release.
 
 ## Record Execution Time
@@ -235,7 +242,7 @@ Never leave the user with only `Blocked`, `Waiting`, or `Need input`. Always sho
 These operations are risky: production release, real confidential or personal data, regulated or safety-critical behavior, destructive operations, credentials, paid-resource creation, and irreversible architecture choices.
 
 - `通常`: always stop with HIL before them and wait for an explicit answer, even after a timeout.
-- `短時間試作`: never stop mid-run for them. Do not perform them. Take the safe alternative instead: dummy data instead of real data, no production release, no credential input, no deletion, and a reversible design. Record what was skipped, why, and how to do it later as an assumption in `docs/project-status.md`, and list it in 最終確認. The one allowed operation is the prototype resource creation that `Cloud Deployment Lane` permits under its guardrails.
+- `短時間試作`: never stop mid-run for them. Do not perform them. Take the safe alternative instead: dummy data instead of real data, no production release, no credential input, no deletion, and a reversible design. Record what was skipped, why, and how to do it later as an assumption in `docs/project-status.md`, and list it in 最終確認. The only allowed operations are the prototype resource creation and the existing-resource role assignment that `Cloud Deployment Lane` permits under its guardrails.
 
 ### No mid-run stops in 短時間試作
 

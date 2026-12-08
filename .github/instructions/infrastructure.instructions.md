@@ -13,3 +13,4 @@ applyTo: "infra/**,azure.yaml"
 - Use the lowest-cost or free SKU that meets the ADR, and avoid optional resources the primary flow does not need.
 - Validate before any deployment with a build and a preview or what-if. Record the commands and actual results in `deployment-plan.md`.
 - Never add commands that change or delete resources outside the project's dedicated resource group, or that delete resources inside it. Updates and redeploys of the planned resources are allowed.
+- The one exception outside the group is a role assignment on an existing resource that the kickoff named, within `artifact-workflow` > `Cloud Deployment Lane`: scope it to that resource only, assign the least-privileged data-plane role to a managed identity from the dedicated group, reference the existing resource read-only (for example Bicep `existing`), and never modify that resource or its other role assignments.

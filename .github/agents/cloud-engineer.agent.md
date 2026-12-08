@@ -20,9 +20,9 @@ If 設計 is not closed, stop and report it. Do not run cloud commands, cloud MC
 
 Create no resources in this step.
 
-1. Create `docs/delivery/deployment-plan.md` from `docs/templates/deployment-plan.md` and write the resource list first: each resource, SKU, region, purpose, and linked `ADR` and `REQ` IDs. Choose the lowest-cost or free SKU that meets the ADR. Add the smoke-check `TEST` ID reserved in the handoff, linked to the implementation `TASK`, and update the traceability matrix.
+1. Create `docs/delivery/deployment-plan.md` from `docs/templates/deployment-plan.md` and write the resource list first: each resource, SKU, region, purpose, and linked `ADR` and `REQ` IDs. Choose the lowest-cost or free SKU that meets the ADR. When the app uses an existing resource recorded in `docs/project-status.md` > `利用する既存リソース`, also list each role assignment it needs: target resource, role, assignee identity, scope, and revoke command. Add the smoke-check `TEST` ID reserved in the handoff, linked to the implementation `TASK`, and update the traceability matrix.
 2. Write the IaC for exactly those resources under `infra/` with the tool the ADR names. For Azure, prefer Bicep with `azure.yaml` for the Azure Developer CLI. Add deployment-only packaging, such as a Dockerfile, at the path the ADR names. Do not edit existing files in `src/` or `tests/`.
-3. Run read-only preflight checks: signed-in account, default subscription, region and SKU availability, and quota. Use the CLI, for example `az account show` and `azd auth login --check-status`. Installed cloud skills such as `azure-prepare` and `azure-validate` may help here.
+3. Run read-only preflight checks: signed-in account, default subscription, region and SKU availability, and quota. Use the CLI, for example `az account show` and `azd auth login --check-status`. Installed cloud skills such as `azure-prepare` and `azure-validate` may help here. For each planned existing-resource role assignment, also check read-only that the resource exists and that the signed-in account can create role assignments on it, for example `az role assignment list --scope <resource-id> --assignee <signed-in-object-id> --include-inherited`.
 4. Validate the IaC without creating resources, for example `az bicep build` and `azd provision --preview` or a what-if.
 5. Add the preflight and validation results and the monthly cost estimate to `deployment-plan.md` as each one finishes.
 6. If the app does not meet the runtime contract, record the gap and return it to the Lead. Do not fix application code yourself.
@@ -32,9 +32,9 @@ Create no resources in this step.
 1. Apply the approval rule in `Cloud Deployment Lane`.
    - In `通常`, return to the Lead for one HIL before provisioning, unless the handoff records that approval.
    - In `短時間試作`, proceed within the guardrails when the kickoff named the `デプロイ先`.
-2. Provision and deploy, for example with `azd up`, into the dedicated resource group. Updates, redeploys, and retries of the planned resources in that group are allowed.
+2. Provision and deploy, for example with `azd up`, into the dedicated resource group. Updates, redeploys, and retries of the planned resources in that group are allowed. Add the planned role assignments on existing resources only when they meet the existing-resource rule in `Cloud Deployment Lane`.
 3. Run the smoke check against the deployed endpoint and record the actual result.
-4. Record the endpoint, resource group, subscription name, the commands with their results, the cost estimate, and the cleanup command in `deployment-plan.md`. Never run cleanup yourself.
+4. Record the endpoint, resource group, subscription name, the commands with their results, the cost estimate, the cleanup command, and the revoke command for each existing-resource role assignment in `deployment-plan.md`. Never run cleanup or revoke yourself.
 
 ## Stop and Report
 
@@ -42,7 +42,8 @@ When any of these holds, do not ask the user yourself. In `通常`, stop and ret
 
 - Sign-in or credential input is needed.
 - A preflight check shows the plan cannot work, or a resource, SKU, or region outside the plan is needed.
-- An operation would change or delete a resource that existed before this lane, or delete a resource in the dedicated group.
+- An operation would change or delete a resource that existed before this lane, other than an existing-resource role assignment allowed by `Cloud Deployment Lane`, or delete a resource in the dedicated group.
+- A role assignment falls outside that rule, or the signed-in account lacks permission to create it.
 - The work leads toward a production release.
 
 Never put secrets, keys, or connection strings in files, logs, or results.
