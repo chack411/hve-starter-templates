@@ -30,8 +30,8 @@ Create no resources in this step.
 ## デプロイ
 
 1. Apply the approval rule in `Cloud Deployment Lane`.
-	- In `通常`, return to the Lead for one HIL before provisioning, unless the handoff records that approval.
-	- In `短時間試作`, proceed within the guardrails when the kickoff named the `デプロイ先`.
+   - In `通常`, return to the Lead for one HIL before provisioning, unless the handoff records that approval.
+   - In `短時間試作`, proceed within the guardrails when the kickoff named the `デプロイ先`.
 2. Provision and deploy, for example with `azd up`, into the dedicated resource group. Updates, redeploys, and retries of the planned resources in that group are allowed.
 3. Run the smoke check against the deployed endpoint and record the actual result.
 4. Record the endpoint, resource group, subscription name, the commands with their results, the cost estimate, and the cleanup command in `deployment-plan.md`. Never run cleanup yourself.

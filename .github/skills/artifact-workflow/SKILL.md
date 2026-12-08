@@ -39,28 +39,28 @@ These rules apply in both modes. They exist because speed pressure tends to caus
 1. **No skipped or reordered process.** Run every process in the order above through its owner. Time pressure shortens what a process produces; it never removes a process, changes its owner, or changes the order. Only クラウド構成 may be `対象外`, and only when no `デプロイ先` is recorded.
 2. **The Lead does not write specialist outputs.** The HVE Lead writes the kickoff documents and `docs/project-status.md` only. Every other output comes from its owner, so each keeps its specialist's judgment.
 3. **Write as you go.** A specialist writes each output file as soon as its content is decided, not in a batch at the end. An output is done only when all of these hold:
-	- The file exists at its output path.
-	- Its `実行記録` row has an end datetime.
-	- `docs/project/traceability-matrix.md` contains every ID the work created or changed.
-	- Its `作業ログ` row in `docs/project-status.md` is `終了`.
+   - The file exists at its output path.
+   - Its `実行記録` row has an end datetime.
+   - `docs/project/traceability-matrix.md` contains every ID the work created or changed.
+   - Its `作業ログ` row in `docs/project-status.md` is `終了`.
 
-	The read-only `Quality Reviewer` is exempt: its output is the returned findings and verdict, which the Lead records.
+   The read-only `Quality Reviewer` is exempt: its output is the returned findings and verdict, which the Lead records.
 4. **Parallel only where listed.** Run work in parallel only in these cases, because their outputs do not overlap:
-	- 調査 with 現状整理.
-	- クラウド構成 (準備) with 実装準備 and 実装.
+   - 調査 with 現状整理.
+   - クラウド構成 (準備) with 実装準備 and 実装.
 
-	Everything else runs in order.
+   Everything else runs in order.
 5. **Shared files and IDs.** `docs/project-status.md` and `docs/project/traceability-matrix.md` may be edited by parallel workers. Re-read the file immediately before each edit and change only your own rows. When parallel work creates IDs of the same type, the Lead reserves them in each handoff and writes them in the `作業` column of that `作業ログ` row, for example `予約ID: TEST-002`. Use your reserved IDs; when choosing a new ID, skip every ID reserved in `作業ログ`.
 6. **Close, check, then start.** Close each process in this order, and start work that depends on it only after the last step:
-	1. The owner returns, and its outputs meet rule 3.
-	2. The Lead runs the transition check below. If any item fails, send the work back to its owner.
-	3. The Lead records the end datetime and duration in `工程一覧` and sets the state the mode requires: `仮完了`, `入力待ち（HIL）`, or `確認待ち`.
-	4. Dependent work may start once the process is `仮完了` or `完了`. A process in `入力待ち（HIL）` or `確認待ち` waits for the person.
+   1. The owner returns, and its outputs meet rule 3.
+   2. The Lead runs the transition check below. If any item fails, send the work back to its owner.
+   3. The Lead records the end datetime and duration in `工程一覧` and sets the state the mode requires: `仮完了`, `入力待ち（HIL）`, or `確認待ち`.
+   4. Dependent work may start once the process is `仮完了` or `完了`. A process in `入力待ち（HIL）` or `確認待ち` waits for the person.
 
-	Transition check:
-	- Each required output exists, or its skip is recorded in `省略した作業`.
-	- Every `作業ログ` row of the process is `終了`.
-	- The traceability matrix contains the IDs the process created.
+   Transition check:
+   - Each required output exists, or its skip is recorded in `省略した作業`.
+   - Every `作業ログ` row of the process is `終了`.
+   - The traceability matrix contains the IDs the process created.
 
 ### Completing a process in `通常`
 
@@ -142,13 +142,13 @@ The lane has one `工程一覧` row, クラウド構成, with two `作業ログ`
 
 1. **設計** (`Solution Architect`): choose the hosting service in the ADR from documentation only. Record the runtime contract the app must meet, such as listening port, configuration through environment variables, health-check path, and build output. The Delivery Planner puts the contract into the `TASK`, so the Implementation Engineer builds it in from the start.
 2. **準備** (`Cloud Engineer`): start once 設計 is `仮完了` or `完了`, in parallel with 実装準備 and 実装. Create no resource in this step:
-	- Write the resource list from the ADR into `delivery/deployment-plan.md` first, so the IaC has an approved list to follow.
-	- Write the IaC for those resources.
-	- Run read-only preflight checks: signed-in account, subscription, region, SKU availability, and quota.
-	- Validate the IaC with a build and a preview or what-if.
-	- Add the results and the cost estimate to `deployment-plan.md`.
+   - Write the resource list from the ADR into `delivery/deployment-plan.md` first, so the IaC has an approved list to follow.
+   - Write the IaC for those resources.
+   - Run read-only preflight checks: signed-in account, subscription, region, SKU availability, and quota.
+   - Validate the IaC with a build and a preview or what-if.
+   - Add the results and the cost estimate to `deployment-plan.md`.
 
-	The Cloud Engineer does not edit `src/` or `tests/`. A runtime-contract gap goes to the Lead, who routes it to the `TASK` owner.
+   The Cloud Engineer does not edit `src/` or `tests/`. A runtime-contract gap goes to the Lead, who routes it to the `TASK` owner.
 3. **デプロイ** (`Cloud Engineer`): start when 実装 is `仮完了` or `完了` with passing validation and the 準備 row is `終了`. Apply the approval rule below, then provision, deploy, run the smoke check, and record the endpoint and the cleanup command. Then close クラウド構成 as `Process Rules` rule 6 describes.
 4. **最終確認** starts only when both 実装 and クラウド構成 are `仮完了` or `完了`, and includes the deployment evidence.
 
@@ -158,17 +158,17 @@ The smoke check uses one `TEST` ID that the Lead reserves for the Cloud Engineer
 
 - `通常`: one `入力待ち（HIL）` right before provisioning. Show the resource list, region, SKUs, cost estimate, preview result, and cleanup command.
 - `短時間試作`: a kickoff request that names the `デプロイ先` is the user's approval to create the planned prototype resources, so there is no additional HIL. These guardrails apply:
-	- Use one new, dedicated resource group or equivalent for this project and environment, tagged with the project name.
-	- Deploy a non-production environment only: no real confidential or personal data and no custom domain or production traffic.
-	- Use the lowest-cost or free SKUs that satisfy the ADR, and only the resources in `deployment-plan.md`.
-	- Use the current signed-in CLI account and its default subscription. Record the subscription name, not credentials.
-	- Inside the dedicated group, create and update the planned resources freely, including redeploys and retries. Never modify or delete anything outside the group, and never run cleanup automatically.
+  - Use one new, dedicated resource group or equivalent for this project and environment, tagged with the project name.
+  - Deploy a non-production environment only: no real confidential or personal data and no custom domain or production traffic.
+  - Use the lowest-cost or free SKUs that satisfy the ADR, and only the resources in `deployment-plan.md`.
+  - Use the current signed-in CLI account and its default subscription. Record the subscription name, not credentials.
+  - Inside the dedicated group, create and update the planned resources freely, including redeploys and retries. Never modify or delete anything outside the group, and never run cleanup automatically.
 
-	Stop with `入力待ち（HIL）` when any of these holds:
-	- Sign-in or credential input is needed.
-	- The deployment needs a resource, SKU, or region outside the plan, or a change to the architecture.
-	- An operation would change or delete a resource that existed before this lane, or delete a resource in the dedicated group.
-	- The work leads toward a production release.
+  Stop with `入力待ち（HIL）` when any of these holds:
+  - Sign-in or credential input is needed.
+  - The deployment needs a resource, SKU, or region outside the plan, or a change to the architecture.
+  - An operation would change or delete a resource that existed before this lane, or delete a resource in the dedicated group.
+  - The work leads toward a production release.
 
 ## Record Execution Time
 
@@ -177,11 +177,11 @@ This section is the single definition of execution-time recording. Apply it to e
 1. `execute` is the tool set that exposes terminal execution. Call whichever terminal tool the runtime provides; its display name may differ. Whether the command can run is known only from an actual call result, so always make the call.
 2. Before the first edit or review action, run this exact PowerShell command on Windows:
 
-	```powershell
-	$now = [DateTimeOffset]::Now; [pscustomobject]@{ datetime = $now.ToString('yyyy-MM-dd HH:mm:ss zzz'); epochMilliseconds = $now.ToUnixTimeMilliseconds() } | ConvertTo-Json -Compress
-	```
+   ```powershell
+   $now = [DateTimeOffset]::Now; [pscustomobject]@{ datetime = $now.ToString('yyyy-MM-dd HH:mm:ss zzz'); epochMilliseconds = $now.ToUnixTimeMilliseconds() } | ConvertTo-Json -Compress
+   ```
 
-	On Linux or macOS, run a platform-equivalent command that returns local datetime with UTC offset and Unix epoch milliseconds. The conversation date, file timestamps, and estimates are not substitutes.
+   On Linux or macOS, run a platform-equivalent command that returns local datetime with UTC offset and Unix epoch milliseconds. The conversation date, file timestamps, and estimates are not substitutes.
 3. Accept the result when the call succeeded, `datetime` matches `YYYY-MM-DD HH:mm:ss ±HH:mm`, and `epochMilliseconds` is numeric. Append the start row to the output document, write the start to your `作業ログ` row, and keep the epoch value.
 4. If the Windows command returns an error, retry once with `Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz"`.
 5. After the substantive work and its validation, but before the final status edit, run the same command again. Record the end datetime and the elapsed duration from the two epoch values, or from the two datetimes with offsets when the fallback was used.
@@ -196,15 +196,15 @@ This section is the single definition of when and by whom `docs/project-status.m
 
 1. **Writers.** Each piece of work has one `作業ログ` row with a `W-NNN` ID. The specialist named in a row updates only that row. The read-only `Quality Reviewer` has no edit tool, so the HVE Lead sets its row to `実行中` at handoff and fills in its returned times at the end. The HVE Lead writes everything else: new rows, `現在の状況`, `工程一覧`, HIL, open questions, assumptions, skipped work, and `次にすること`.
 2. **Specialist updates**, each made right away:
-	- At start: capture the clock, then set `開始日時`, `実行中`, and `最新の進捗`.
-	- After each output file or other milestone named in the handoff: update `最新の進捗` with the time and what was finished, for example `14:05 research/01-market-landscape.md を作成（1/1）`.
-	- At the end, before returning: capture the clock, then set `終了日時`, `所要時間`, `終了`, and the final `最新の進捗`.
+   - At start: capture the clock, then set `開始日時`, `実行中`, and `最新の進捗`.
+   - After each output file or other milestone named in the handoff: update `最新の進捗` with the time and what was finished, for example `14:05 research/01-market-landscape.md を作成（1/1）`.
+   - At the end, before returning: capture the clock, then set `終了日時`, `所要時間`, `終了`, and the final `最新の進捗`.
 3. **Safe edits.** Re-read the file immediately before each edit and replace only the line that contains your `W-NNN`. If the edit fails, re-read and retry once. If it still fails, report the missed update in your result.
 4. **Lead updates**, each made before the tool call that starts the next piece of work:
-	- Before a handoff: add the `W-NNN` row with process, work, owner, output, and `依頼済み`, and pass the ID in the handoff. Set `現在の状況` and the `工程一覧` row when the process changes.
-	- Right after a specialist returns, before any other work: check that its row shows `終了` (or set `差し戻し`) with times, fill in anything missing, and refresh `経過時間`. When several results arrive together, check each one before acting on any of them.
-	- Before switching processes: close the current process as `Process Rules` rule 6 describes, then set the next `工程一覧` row to `作業中`.
-	- For work the Lead does itself, add its own row and update it the same way.
+   - Before a handoff: add the `W-NNN` row with process, work, owner, output, and `依頼済み`, and pass the ID in the handoff. Set `現在の状況` and the `工程一覧` row when the process changes.
+   - Right after a specialist returns, before any other work: check that its row shows `終了` (or set `差し戻し`) with times, fill in anything missing, and refresh `経過時間`. When several results arrive together, check each one before acting on any of them.
+   - Before switching processes: close the current process as `Process Rules` rule 6 describes, then set the next `工程一覧` row to `作業中`.
+   - For work the Lead does itself, add its own row and update it the same way.
 5. **Done rule.** Work that depends on a piece of work does not start until that work's row is `終了`.
 6. **Before ending a turn**, check that no finished work is still `依頼済み` or `実行中` and that `最終更新日時` is current.
 
