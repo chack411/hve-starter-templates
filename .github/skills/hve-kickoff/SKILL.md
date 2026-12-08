@@ -25,7 +25,7 @@ When resuming, read `docs/project-status.md` and continue from the first step th
 2. Take the mode from the user's words. If the user did not say `通常` or `短時間試作`, make the mode the first HIL choice rather than choosing it. Recommend `短時間試作` for a prototype or small MVP, and `通常` when durable decisions, broad evidence, or separate approvals matter more than a quick runnable result.
 3. Ask only for what is missing to define the problem, users, desired outcome, scope, constraints, and success measures. For `通常`, also confirm the initial research questions. For `短時間試作`, also confirm the time limit, one primary user flow, its observable success check, explicit exclusions, and `確認方法`.
 4. If the user asks for deployment, for example "Azure にデプロイまで", record the `デプロイ先` as a constraint. If the target is unclear, add it to the same question batch. Do not inspect the cloud environment or load cloud skills now; `artifact-workflow` > `Cloud Deployment Lane` starts that work after 設計. If the user did not ask for deployment, set クラウド構成 to `対象外`.
-5. Fill in the HIL section of `docs/project-status.md`, then ask all missing items in one `askQuestions` call.
+5. Fill in the HIL section of `docs/project-status.md`, then ask all missing items in one question, as `artifact-workflow` > `Wait for Human Input (HIL)` describes. Start no research or other delegation until the question is resolved: by the user's answer, or, in `短時間試作`, by a timeout that adopts the recommendations as assumptions.
 6. After the answer, record `進め方`, `デプロイ先`, and the mode-specific values, clear HIL, and continue in the same request.
 7. Record the kickoff start and end times with `Record Execution Time`.
 
@@ -37,7 +37,7 @@ When resuming, read `docs/project-status.md` and continue from the first step th
 
 ## 短時間試作
 
-Follow `artifact-workflow` > `Process Rules` and `短時間試作` for process order, scope limits, compact outputs, the time budget, the confirmation method, and safety stops. Kickoff confirmation authorizes the compact intermediate documents and one prototype implementation task inside the confirmed scope. When the request names a `デプロイ先`, it also authorizes the prototype resources that `Cloud Deployment Lane` allows.
+Follow `artifact-workflow` > `Process Rules` and `短時間試作` for process order, scope limits, compact outputs, the time budget, the confirmation method, and risky operations. Kickoff confirmation authorizes the compact intermediate documents and one prototype implementation task inside the confirmed scope. When the request names a `デプロイ先`, it also authorizes the prototype resources that `Cloud Deployment Lane` allows.
 
 1. Create `docs/project/project-brief.md` and `docs/project/traceability-matrix.md`. Record every other skipped document, its reason, its effect, and when to create it later in `docs/project-status.md`.
 2. Check feasibility against the time limit. If the flow cannot reach validation in time, reduce it to the smallest runnable learning slice and record the deferred behavior. Ask only when materially different slices would change the intended outcome.

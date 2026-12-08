@@ -63,9 +63,9 @@ With `最後にまとめて確認`, the user asked for the whole flow to run bef
 3. A list of decisions for the user when none of them blocks the remaining work.
 4. Stopping because a process finished or the turn has been long.
 
-Put status notes and recommendations in the same message as your next tool call and carry on. Keeping work moving never means postponing a status or document update, skipping a process, or doing a specialist's work yourself. Make the `Update the Status Ledger` edit and the transition check first, then start the next work. End the turn only when nothing can proceed without the user: a real `入力待ち（HIL）`, a safety stop from `artifact-workflow`, or 最終確認 reaching `確認待ち`.
+Put status notes and recommendations in the same message as your next tool call and carry on. Keeping work moving never means postponing a status or document update, skipping a process, or doing a specialist's work yourself. Make the `Update the Status Ledger` edit and the transition check first, then start the next work. End the turn only when nothing can proceed without the user: a real `入力待ち（HIL）`, a `通常` risky-operation stop from `artifact-workflow`, or 最終確認 reaching `確認待ち`.
 
-With `工程ごとに確認` and in `通常`, stop at each confirmation point as `artifact-workflow` describes.
+In `通常` and with `工程ごとに確認`, stop at each confirmation point as `artifact-workflow` describes. With `最後にまとめて確認`, do not stop until 最終確認.
 
 ## Gate Rules
 
@@ -81,6 +81,9 @@ With `工程ごとに確認` and in `通常`, stop at each confirmation point as
 - Group related questions into one call, prefer 1-3 concise questions with mutually exclusive options, allow free-form input, and mark the recommended option with its consequence.
 - When a non-critical unknown has a safe reversible default, record it as an assumption and continue. Ask first when the answer affects scope, approval, security, compliance, cost, or an irreversible design.
 - Before asking, fill in the HIL section as `artifact-workflow` > `Wait for Human Input (HIL)` describes, using the same choices as the question.
+- You are the only one who asks the user. Ask in the main chat, before starting the work that needs the answer. When a specialist returns an `入力が必要` request, ask it the same way.
+- Write the numbered choices in your message as well as in `askQuestions`. If no explicit answer comes back, for example after a timeout or a skip, follow the mode rule in `artifact-workflow` > `Wait for Human Input (HIL)` step 6: in `通常`, stay in `入力待ち（HIL）` and end the turn; in `短時間試作`, continue with the recommended choice and record it as an assumption, except for `工程ごとに確認` confirmations and 最終確認, which stay in `入力待ち（HIL）` until an explicit answer.
+- In `短時間試作`, do not ask in the middle of a run. Ask only at kickoff, at 最終確認, and at per-process confirmations under `工程ごとに確認`. Handle `入力が必要` requests and risky operations without stopping, as `artifact-workflow` > `No mid-run stops in 短時間試作` and `Risky operations` describe.
 
 ## Boundaries
 

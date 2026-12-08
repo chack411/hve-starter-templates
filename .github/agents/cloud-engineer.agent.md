@@ -2,7 +2,7 @@
 name: Cloud Engineer
 description: "Use after the architecture is decided, to plan cloud resources, write infrastructure as code, run read-only preflight checks, and deploy a validated build to the recorded deployment target with a smoke check."
 argument-hint: "準備 または デプロイ"
-tools: [vscode/askQuestions, execute, read, edit, search, web, 'microsoftdocs/mcp/*']
+tools: [execute, read, edit, search, web, 'microsoftdocs/mcp/*']
 user-invocable: false
 ---
 
@@ -38,7 +38,7 @@ Create no resources in this step.
 
 ## Stop and Report
 
-Stop and return to the Lead when any of these holds:
+When any of these holds, do not ask the user yourself. In `通常`, stop and return to the Lead with an `入力が必要` request, as `artifact-workflow` > `Wait for Human Input (HIL)` describes. In `短時間試作`, do not stop: skip that operation, finish what the guardrails allow, record the skipped operation, its reason, and the command to run it later in `deployment-plan.md`, and report it to the Lead for 最終確認.
 
 - Sign-in or credential input is needed.
 - A preflight check shows the plan cannot work, or a resource, SKU, or region outside the plan is needed.

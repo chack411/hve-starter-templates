@@ -117,10 +117,10 @@ Specialists accept an upstream process that is `仮完了` as their entry criter
 ### Confirmation method
 
 - `最後にまとめて確認`: close the process as `仮完了` (`Process Rules` rule 6) and start the next one without stopping.
-- `工程ごとに確認`: close the process as `入力待ち（HIL）` (`Process Rules` rule 6), show the outputs, check result, omissions, and risks, and ask for `承認` or `修正`. After `承認`, record the approver and datetime, mark the row `完了`, clear HIL, and start the next process. After `修正`, capture a new start time, set the process to `作業中`, apply the changes, rerun the check, and ask again.
+- `工程ごとに確認`: close the process as `入力待ち（HIL）` (`Process Rules` rule 6), show the outputs, check result, omissions, risks, and assumptions adopted, and ask for `承認` or `修正` as `Wait for Human Input (HIL)` describes. After `承認`, record the approver and datetime, mark the row `完了`, clear HIL, and start the next process. After `修正`, capture a new start time, set the process to `作業中`, apply the changes, rerun the check, and ask again.
 - Either way, 最終確認 ends at `確認待ち`.
 
-An incomplete optional document is not a reason to stop: record the gap, protect the runnable primary flow, and carry the gap to 最終確認. With `工程ごとに確認`, include the gap in that process's confirmation.
+An incomplete optional document is not a reason to stop: record the gap, protect the runnable primary flow, and carry the gap to 最終確認. With `工程ごとに確認`, also include the gap in that process's confirmation.
 
 ### Time budget
 
@@ -164,7 +164,7 @@ The smoke check uses one `TEST` ID that the Lead reserves for the Cloud Engineer
   - Use the current signed-in CLI account and its default subscription. Record the subscription name, not credentials.
   - Inside the dedicated group, create and update the planned resources freely, including redeploys and retries. Never modify or delete anything outside the group, and never run cleanup automatically.
 
-  Stop with `入力待ち（HIL）` when any of these holds:
+  Do not stop for any of these. Skip that operation, finish what the guardrails allow, record the skipped operation with the reason and the command to run it later in `deployment-plan.md`, and carry it to 最終確認:
   - Sign-in or credential input is needed.
   - The deployment needs a resource, SKU, or region outside the plan, or a change to the architecture.
   - An operation would change or delete a resource that existed before this lane, or delete a resource in the dedicated group.
@@ -210,16 +210,36 @@ This section is the single definition of when and by whom `docs/project-status.m
 
 ## Wait for Human Input (HIL)
 
+Only the HVE Lead asks the user, and only in the main chat. A question raised inside a subagent or a nested model pass appears only in that nested view, so the user may never see it before it times out.
+
+- **Specialists never ask the user.** When a missing decision blocks the work, a specialist stops and returns an `入力が必要` request to the Lead: what must be decided, why it blocks the work, 2-4 choices with their consequences, and a recommendation. When the decision involves a risky operation (`Risky operations`), the recommendation is the safe alternative. The Lead asks it as described below, or adopts the recommendation in `短時間試作`. The specialist ends its `作業ログ` row as `終了` with `入力が必要` in `最新の進捗`; after the answer, the Lead adds a new row to resume the work.
+- **Ask before delegating.** Ask blocking questions before starting the work that needs the answer. Do not start subagents in the same turn as a blocking question.
+
+Steps:
+
 1. Confirm the answer is truly blocking and cannot be found in existing documents or research.
 2. Set the current status to `入力待ち（HIL）` before asking.
 3. Fill in what must be decided, why, answer format, recommendation, what starts after the answer, owner, and a resume prompt.
 4. List 2-4 choices with their consequences when the decision is selectable.
-5. Ask through VS Code `askQuestions` using the same wording.
-6. After the answer, record it in the owning document, clear the HIL entry, return to `作業中`, and continue.
+5. Write the question and numbered choices in the chat message, then ask through VS Code `askQuestions` using the same wording. The written choices let the user answer by number or free text even when the question UI is not shown.
+6. Handle a question that gets no explicit answer (a timeout, a skip, or an empty result) by mode. Use the `通常` rule while the mode is not yet set.
+   - `通常`: it is not an answer. Keep `入力待ち（HIL）`, end the turn with the choices shown, and wait for a reply. Never continue with a default.
+   - `短時間試作`: continue with the recommended choice. Record it as an assumption (`タイムアウトのため推奨を採用`) in the owning document and in `docs/project-status.md`, say so in the chat with how to change it, clear HIL, and continue. This applies to the kickoff question. A process confirmation under `工程ごとに確認` is the exception: a timeout is not an answer, so keep `入力待ち（HIL）`, end the turn with the choices shown, and wait for `承認` or `修正`. A timeout never counts as a person's `承認` and never closes 最終確認. Questions in the middle of a run are not asked at all in this mode; see `No mid-run stops in 短時間試作`.
+   - If `askQuestions` is unavailable, no timeout happens: end the turn with the choices shown and wait, in both modes.
+7. After the answer or the `短時間試作` timeout default, record it in the owning document, clear the HIL entry, return to `作業中`, and continue.
 
 Never leave the user with only `Blocked`, `Waiting`, or `Need input`. Always show a concrete answer example and the next work it unlocks.
 
-Always stop with HIL before production release, real confidential or personal data, regulated or safety-critical behavior, destructive operations, credentials, paid-resource creation, or an irreversible architecture choice, whatever the mode or `確認方法`. The only exception is the `短時間試作` prototype resource creation that `Cloud Deployment Lane` allows under its guardrails.
+### Risky operations
+
+These operations are risky: production release, real confidential or personal data, regulated or safety-critical behavior, destructive operations, credentials, paid-resource creation, and irreversible architecture choices.
+
+- `通常`: always stop with HIL before them and wait for an explicit answer, even after a timeout.
+- `短時間試作`: never stop mid-run for them. Do not perform them. Take the safe alternative instead: dummy data instead of real data, no production release, no credential input, no deletion, and a reversible design. Record what was skipped, why, and how to do it later as an assumption in `docs/project-status.md`, and list it in 最終確認. The one allowed operation is the prototype resource creation that `Cloud Deployment Lane` permits under its guardrails.
+
+### No mid-run stops in 短時間試作
+
+In `短時間試作`, only the kickoff and 最終確認 wait for the user, plus the per-process confirmations when the user chose `工程ごとに確認`. With `最後にまとめて確認`, the run never stops between kickoff and 最終確認. Everywhere else the Lead does not ask. When a specialist returns `入力が必要`, the Lead adopts the recommended choice, records it as an assumption (`短時間試作のため推奨を採用`) in the owning document and `docs/project-status.md`, says so in the chat with how to change it, and continues. Every assumption adopted this way is listed in 最終確認.
 
 ## Show the Next Action
 
@@ -238,5 +258,6 @@ A handoff states all of the following:
 - Reserved and affected stable IDs.
 - Constraints, open questions, and prohibited scope.
 - The `W-NNN` ID of the specialist's `作業ログ` row and the milestones to report.
+- That a blocking question comes back to the Lead as an `入力が必要` request, not to the user.
 
 Require the specialist to record its own times as `Record Execution Time` describes and to update only its own row, as `Update the Status Ledger` describes. Do not assign concurrent edits to the same output file.

@@ -1,7 +1,7 @@
 ---
 name: Delivery Planner
 description: "Use for phased delivery plans, milestones, dependency mapping, estimate ranges, resource assumptions, risk responses, test strategy, release criteria, and vertical-slice implementation task breakdown."
-tools: [execute, read, search, edit, vscode/askQuestions]
+tools: [execute, read, search, edit]
 user-invocable: false
 ---
 
@@ -19,7 +19,7 @@ You turn approved product and architecture artifacts into an executable, testabl
 
 ## User Questions
 
-- Use the VS Code `askQuestions` tool when delivery depends on unavailable capacity, target dates, release policy, risk acceptance, environment ownership, or milestone trade-offs.
+- When delivery depends on unavailable capacity, target dates, release policy, risk acceptance, environment ownership, or milestone trade-offs, stop and return an `入力が必要` request to the Lead, as `artifact-workflow` > `Wait for Human Input (HIL)` describes. Do not ask the user yourself.
 - Present realistic options with schedule, scope, quality, and risk consequences; identify the recommended planning assumption.
 - Do not request exact estimates from the user when a range can be derived from documented assumptions.
 - Record answers in the delivery plan, risk register, or decision log.
