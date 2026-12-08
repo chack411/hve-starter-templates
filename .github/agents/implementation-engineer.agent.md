@@ -27,6 +27,7 @@ If a criterion is missing, stop and report the specific planning gap instead of 
 ## Scope
 
 - One task. Its excluded scope, unrelated refactors, and unapproved dependencies stay out.
+- `infra/` and deployment configuration belong to the `Cloud Engineer`. Build the runtime contract that the task specifies, but do not deploy.
 - Tests stay as strong as the acceptance criteria require; a weakened test would hide the defect it was written to catch.
 - No secrets, credentials, or production data.
 
@@ -40,4 +41,4 @@ If a criterion is missing, stop and report the specific planning gap instead of 
 
 Return the task ID, behavior implemented, files changed, tests and commands run with results, documentation updates, recorded execution times, and remaining risks.
 
-When the handoff gives a `W-NNN` ID, update only that `作業ログ` row in `docs/project-status.md` at start, after each output, and at the end, as `artifact-workflow` > `Update the Status Ledger` describes.
+Write each output file and its traceability rows as soon as their content is decided, as `artifact-workflow` > `Process Rules` describes. When the handoff gives a `W-NNN` ID, update only that `作業ログ` row in `docs/project-status.md` at start, after each output, and at the end, as `Update the Status Ledger` describes.

@@ -1,179 +1,242 @@
 ---
 name: artifact-workflow
-description: "Manage the research-to-implementation artifact workflow. Use when starting, continuing, gating, reopening, or handing off phases through project brief, research, requirements, architecture, delivery, implementation, and review."
-argument-hint: "Current phase or desired workflow action"
+description: "Manage the research-to-implementation artifact workflow, including the optional cloud deployment lane. Use when starting, continuing, gating, reopening, or handing off processes through project brief, research, requirements, architecture, delivery, implementation, cloud deployment, and review."
+argument-hint: "Current process or desired workflow action"
 ---
 
 # Artifact Workflow
 
 ## Source of State
 
-Read `docs/project-status.md` first. It is the only phase-status and approval ledger. Artifacts describe work; they do not grant their own approval.
+Read `docs/project-status.md` first. It is the only process-status and approval ledger. Artifacts describe work; they do not grant their own approval.
 
 Use plain Japanese in user-facing status and guidance. Prefer 工程, 作るもの, 完了の目安, 確認待ち, and 入力待ち（HIL） over phase, artifact, exit criteria, gate, and blocked.
 
-## Phase Order
+## Processes
 
-1. Initiation: project brief and research questions
-2. Research: market, alternatives, patterns, and source register
-3. Analysis: current state and KPI catalog
-4. Product definition: testable requirements and MVP boundary
-5. Architecture: data, system, API, and technology decisions
-6. Delivery planning: milestones, test strategy, and tasks
-7. Implementation: one approved task at a time
-8. Quality review: independent coverage and evidence verdict
+Run the processes in this order. Templates are in `docs/templates/`; outputs are under `docs/` unless a path says otherwise.
 
-Use these owners, templates, and output paths in every handoff. Templates are in `docs/templates/`; outputs are under `docs/`.
+| # | 工程 | Owner | Template | Output path |
+| --- | --- | --- | --- | --- |
+| 1 | 開始準備 | `Hyper Velocity Engineering Lead` (`hve-kickoff`) | `project-brief.md` and the registers | `project/project-brief.md`, `project/source-register.md`, `project/decision-log.md`, `project/risk-register.md`, `project/traceability-matrix.md` |
+| 2 | 調査 | `Market Researcher` | `research-report.md` | `research/01-market-landscape.md`, `research/02-alternatives.md`, `research/03-industry-patterns.md`; sources in `project/source-register.md` |
+| 3 | 現状整理 | `Business Analyst` | `current-state-analysis.md`, `kpi-catalog.md` | `research/04-current-state.md`, `requirements/kpi-catalog.md` |
+| 4 | 作るものの決定 | `Product Planner` | `product-requirements.md`, `mvp-prioritization.md` | `requirements/product-requirements.md`, `requirements/mvp-prioritization.md` |
+| 5 | 設計 | `Solution Architect` | `data-design.md`, `architecture-decision.md`, `api-design.md`, `technology-selection.md` | `architecture/data-design.md`, `architecture/ADR-001-solution-architecture.md`, `architecture/api-design.md`, `architecture/technology-selection.md` |
+| 6 | 実装準備 | `Delivery Planner` | `delivery-plan.md`, `test-strategy.md`, `implementation-task.md` | `delivery/delivery-plan.md`, `delivery/test-strategy.md`, `delivery/tasks/TASK-NNN-short-title.md` |
+| 7 | 実装 | `Implementation Engineer` (`vertical-slice-implementation`) | The approved `TASK` file | `src/`, `tests/`, and the task's evidence section |
+| 8 | クラウド構成 | `Cloud Engineer` | `deployment-plan.md` | `delivery/deployment-plan.md`, repository-root `infra/` and `azure.yaml` (or the tool's equivalent) |
+| 9 | 最終確認 | `Quality Reviewer` (`deliverable-quality-gate`) | None; read-only | Findings and one verdict returned to the HVE Lead |
 
-| Phase | Owner in `通常` | Template | Output path |
-| --- | --- | --- | --- |
-| Initiation | `Hyper Velocity Engineering Lead` (`hve-kickoff`) | `project-brief.md` and the registers | `project/project-brief.md` |
-| Research | `Market Researcher` | `research-report.md` | `research/01-market-landscape.md`, `research/02-alternatives.md`, `research/03-industry-patterns.md`; sources in `project/source-register.md` |
-| Analysis | `Business Analyst` | `current-state-analysis.md`, `kpi-catalog.md` | `research/04-current-state.md`, `requirements/kpi-catalog.md` |
-| Product definition | `Product Planner` | `product-requirements.md`, `mvp-prioritization.md` | `requirements/product-requirements.md`, `requirements/mvp-prioritization.md` |
-| Architecture | `Solution Architect` | `data-design.md`, `architecture-decision.md`, `api-design.md`, `technology-selection.md` | `architecture/data-design.md`, `architecture/ADR-001-solution-architecture.md`, `architecture/api-design.md`, `architecture/technology-selection.md` |
-| Delivery planning | `Delivery Planner` | `delivery-plan.md`, `test-strategy.md`, `implementation-task.md` | `delivery/delivery-plan.md`, `delivery/test-strategy.md`, `delivery/tasks/TASK-NNN-short-title.md` |
-| Implementation | `Implementation Engineer` (`vertical-slice-implementation`) | The approved `TASK` file | `src/`, `tests/`, and the task's evidence section |
-| Quality review | `Quality Reviewer` (`deliverable-quality-gate`) | None; read-only | Findings and one verdict returned to the HVE Lead |
+クラウド構成 runs only when the kickoff records a `デプロイ先`; otherwise its row is `対象外`. It is a parallel lane, not a step between 実装 and 最終確認, as `Cloud Deployment Lane` describes.
 
-Every phase also updates `project/traceability-matrix.md` and, when affected, the decision log and risk register. In `短時間試作`, keep only the outputs the primary flow needs, as the next section describes.
+Every process also updates `project/traceability-matrix.md` and, when affected, the decision log and risk register.
 
-## Workflow Modes
+## Process Rules
 
-Use `通常` unless `docs/project-status.md` says `短時間試作`. The kickoff procedure for both modes is in the `hve-kickoff` skill.
+These rules apply in both modes. They exist because speed pressure tends to cause three failures: skipped processes, reordered work, and documents updated after the fact.
 
-### 短時間試作
+1. **No skipped or reordered process.** Run every process in the order above through its owner. Time pressure shortens what a process produces; it never removes a process, changes its owner, or changes the order. Only クラウド構成 may be `対象外`, and only when no `デプロイ先` is recorded.
+2. **The Lead does not write specialist outputs.** The HVE Lead writes the kickoff documents and `docs/project-status.md` only. Every other output comes from its owner, so each keeps its specialist's judgment.
+3. **Write as you go.** A specialist writes each output file as soon as its content is decided, not in a batch at the end. An output is done only when all of these hold:
+	- The file exists at its output path.
+	- Its `実行記録` row has an end datetime.
+	- `docs/project/traceability-matrix.md` contains every ID the work created or changed.
+	- Its `作業ログ` row in `docs/project-status.md` is `終了`.
 
-Use this mode for a prototype or small MVP whose purpose is learning, demonstration, or usability checks. At the start, confirm the outcome, one primary user flow, time limit, excluded scope, and `確認方法`. Record `確認方法` as either `工程ごとに確認` or `最後にまとめて確認`.
+	The read-only `Quality Reviewer` is exempt: its output is the returned findings and verdict, which the Lead records.
+4. **Parallel only where listed.** Run work in parallel only in these cases, because their outputs do not overlap:
+	- 調査 with 現状整理.
+	- クラウド構成 (準備) with 実装準備 and 実装.
 
-Aim to finish the full flow within the confirmed time limit:
+	Everything else runs in order.
+5. **Shared files and IDs.** `docs/project-status.md` and `docs/project/traceability-matrix.md` may be edited by parallel workers. Re-read the file immediately before each edit and change only your own rows. When parallel work creates IDs of the same type, the Lead reserves them in each handoff and writes them in the `作業` column of that `作業ログ` row, for example `予約ID: TEST-002`. Use your reserved IDs; when choosing a new ID, skip every ID reserved in `作業ログ`.
+6. **Close, check, then start.** Close each process in this order, and start work that depends on it only after the last step:
+	1. The owner returns, and its outputs meet rule 3.
+	2. The Lead runs the transition check below. If any item fails, send the work back to its owner.
+	3. The Lead records the end datetime and duration in `工程一覧` and sets the state the mode requires: `仮完了`, `入力待ち（HIL）`, or `確認待ち`.
+	4. Dependent work may start once the process is `仮完了` or `完了`. A process in `入力待ち（HIL）` or `確認待ち` waits for the person.
 
-| Order | Work | Minimum result |
-| --- | --- | --- |
-| 1 | Start | Problem, user, primary flow, exclusions, and success check |
-| 2 | Focused research and current state | Only decision-changing facts, sources, and assumptions |
-| 3 | MVP and design | Testable requirements and the simplest reversible design |
-| 4 | Implementation preparation | One vertical-slice task and focused test plan |
-| 5 | Implementation | Working primary flow with automated checks |
-| 6 | Final review | Executed validation, known limitations, and next decision |
+	Transition check:
+	- Each required output exists, or its skip is recorded in `省略した作業`.
+	- Every `作業ログ` row of the process is `終了`.
+	- The traceability matrix contains the IDs the process created.
+
+### Completing a process in `通常`
+
+1. Run each required template checklist, and check links, stable IDs, evidence, assumptions, and unresolved risks.
+2. Request an independent quality review.
+3. Close the process as rule 6 describes, with `確認待ち` as its state. Never invent a person's confirmation.
+4. After explicit approval, record the approver and confirmation datetime, update the decision log, mark the row `完了`, and start the next process.
+
+## 短時間試作
 
 This section is the single definition of `短時間試作`. Agents and other skills refer to it instead of restating it.
 
-For each intermediate process, run a lightweight self-check and record assumptions and skipped work. With `最後にまとめて確認`, set the process to `仮完了` and continue immediately without human confirmation. Continuing without confirmation, including running specialists in parallel, never skips the sync points in `Update the Status Ledger`. Run one consolidated independent review at the end. With `工程ごとに確認`, set the process to `入力待ち（HIL）`, show the outputs, check result, omissions, and risks, and ask the user to approve or request changes. Mark an approved process row `完了`, clear HIL, and set the overall status to the next process's `作業中`; return a process with requested changes to `作業中` and ask again after repair. Regardless of confirmation method, set the final review to `確認待ち`.
+Use this mode for a prototype or small MVP whose purpose is learning, demonstration, or usability checks. The kickoff confirms the outcome, one primary user flow, the time limit, excluded scope, `確認方法` (`工程ごとに確認` or `最後にまとめて確認`), and, only when the user asks for it, the `デプロイ先`.
 
-Keep only the documents needed to make and verify the prototype. Sections may be compact, and non-applicable documents may be skipped when the reason is recorded in `docs/project-status.md`. Keep stable IDs only for the primary flow: at least one `REQ`, `TASK`, and `TEST`, plus an `ADR` when a material design choice exists.
+```mermaid
+flowchart LR
+    K[開始準備] --> R[調査]
+    K --> A[現状整理]
+    R --> P[作るものの決定]
+    A --> P
+    P --> D[設計]
+    D --> T[実装準備]
+    T --> I[実装]
+    I --> Q[最終確認]
+    D -. デプロイ先があるとき .-> C1[クラウド構成: 準備]
+    C1 --> C2[クラウド構成: デプロイ]
+    I --> C2
+    C2 --> Q
+```
 
-Scope limits: at most two research questions that can change the prototype decision, one primary flow, and no more than three `REQ` IDs. Choose the simplest reversible design and add no optional infrastructure, integrations, or abstractions.
+### Scope limits
 
-Delegation: hand off every process after Start to the same owner as in `通常`, so each output keeps its specialist's judgment. Each specialist produces only the compact output below, inside the scope limits above:
+At most two research questions that can change the prototype decision, one primary flow, and no more than three `REQ` IDs. Choose the simplest reversible design and add no optional infrastructure, integrations, or abstractions.
 
-| Process | Owner | Compact output |
+### Compact outputs
+
+Each process keeps its owner from `Processes` and produces only this compact output:
+
+| 工程 | Owner | Compact output |
 | --- | --- | --- |
-| Research | `Market Researcher` | One request covering all questions; one report at `research/01-market-landscape.md` and its sources in `project/source-register.md` |
-| Current state | `Business Analyst` | A short `research/04-current-state.md`; only the KPIs the success check needs, which may sit in that file instead of `requirements/kpi-catalog.md` |
-| Product definition | `Product Planner` | `requirements/product-requirements.md` with up to three `REQ` IDs, acceptance criteria, and the MVP boundary in the same file |
-| Architecture | `Solution Architect` | The simplest reversible design in `architecture/ADR-001-solution-architecture.md`, with only the data and API detail the primary flow needs |
-| Implementation preparation | `Delivery Planner` | One `delivery/tasks/TASK-NNN-short-title.md` with linked `REQ` and `TEST` IDs, acceptance criteria, its focused test plan, and a validation command |
-| Implementation | `Implementation Engineer` | The working primary flow and its automated checks |
-| Final review | `Quality Reviewer` | One consolidated verdict |
+| 調査 | `Market Researcher` | One report at `research/01-market-landscape.md` covering all questions, and its sources in `project/source-register.md` |
+| 現状整理 | `Business Analyst` | A short `research/04-current-state.md`; only the KPIs the success check needs, which may sit in that file. Research-dependent points are assumptions. |
+| 作るものの決定 | `Product Planner` | `requirements/product-requirements.md` with up to three `REQ` IDs, acceptance criteria, and the MVP boundary |
+| 設計 | `Solution Architect` | `architecture/ADR-001-solution-architecture.md` with the simplest reversible design and only the data and API detail the primary flow needs; with a `デプロイ先`, also the hosting choice and runtime contract |
+| 実装準備 | `Delivery Planner` | One `delivery/tasks/TASK-NNN-short-title.md` with linked `REQ` and `TEST` IDs, acceptance criteria, a focused test plan, and a validation command |
+| 実装 | `Implementation Engineer` | The working primary flow and its automated checks |
+| クラウド構成 | `Cloud Engineer` | `delivery/deployment-plan.md`, the IaC, and the deployed prototype with its smoke-check result |
+| 最終確認 | `Quality Reviewer` | One consolidated verdict |
 
-Run research and current state in parallel, because their outputs do not overlap; the business analyst records research-dependent points as assumptions. Run the remaining processes in order. Specialists accept an upstream process that is `仮完了` as their entry criterion and run their own lightweight self-check; the `Quality Reviewer` runs only the final review. If the time budget can no longer fit a handoff, the HVE Lead may write that remaining compact document itself and records the reason in `docs/project-status.md`; implementation and the final review are always delegated.
+Keep stable IDs only for the primary flow: at least one `REQ`, `TASK`, and `TEST`, plus an `ADR` when a material design choice exists. Skip other documents and record each skip, its reason, its effect, and when to create it later in `docs/project-status.md`.
 
-Time budget: each time the clock command runs, compute the elapsed time since the kickoff start and write `経過 X分 / 制限 Y分` in the `経過時間` row of the `現在の状況` table in `docs/project-status.md`. Use it to pace the work: a correct result reached earlier is better, and when time runs short, drop optional scope rather than the primary-flow tests.
+Specialists accept an upstream process that is `仮完了` as their entry criterion and run their own lightweight self-check. The `Quality Reviewer` runs only the final review.
 
-With `最後にまとめて確認`, an incomplete optional document is not a reason to stop: record the gap, protect the runnable primary flow, and carry the gap to the final review. With `工程ごとに確認`, include the gap in that process's HIL confirmation and follow the user's decision.
+### Confirmation method
 
-Always set `入力待ち（HIL）` and ask before production release, real confidential or personal data, regulated or safety-critical behavior, destructive operations, credentials, paid-resource creation, or an irreversible architecture choice, whatever the `確認方法`. If the confirmed time limit becomes unrealistic, preserve a runnable primary flow, move optional work to known limitations, and continue according to the selected confirmation method.
+- `最後にまとめて確認`: close the process as `仮完了` (`Process Rules` rule 6) and start the next one without stopping.
+- `工程ごとに確認`: close the process as `入力待ち（HIL）` (`Process Rules` rule 6), show the outputs, check result, omissions, and risks, and ask for `承認` or `修正`. After `承認`, record the approver and datetime, mark the row `完了`, clear HIL, and start the next process. After `修正`, capture a new start time, set the process to `作業中`, apply the changes, rerun the check, and ask again.
+- Either way, 最終確認 ends at `確認待ち`.
+
+An incomplete optional document is not a reason to stop: record the gap, protect the runnable primary flow, and carry the gap to 最終確認. With `工程ごとに確認`, include the gap in that process's confirmation.
+
+### Time budget
+
+Each time the clock command runs, compute the elapsed time since the kickoff start and write `経過 X分 / 制限 Y分` in the `経過時間` row of `現在の状況`. When time runs short, shorten outputs and move optional behavior to known limitations. Never drop a process, a handoff, a status update, or the primary-flow tests to save time.
+
+## Cloud Deployment Lane
+
+Use this lane only when the kickoff records a `デプロイ先`, for example Azure. It applies in both modes.
+
+### Nothing cloud-related before the architecture
+
+Until 設計 is `仮完了` or `完了`, nobody inspects or changes a cloud environment. This means no `az` or `azd` commands, no cloud MCP tools, no subscription, quota, or region queries, and no cloud deployment skills such as `azure-prepare`, `azure-validate`, or `azure-deploy`. The kickoff only records the target.
+
+The needed resources are unknown until the architecture is fixed, so earlier checks waste time and may pick resources the design will not use.
+
+### Lane steps
+
+The lane has one `工程一覧` row, クラウド構成, with two `作業ログ` rows: 準備 and デプロイ. The row becomes `作業中` when 準備 starts and closes only after デプロイ, so it stays open while 実装準備 and 実装 move on. Each step waits only for the processes named in it.
+
+1. **設計** (`Solution Architect`): choose the hosting service in the ADR from documentation only. Record the runtime contract the app must meet, such as listening port, configuration through environment variables, health-check path, and build output. The Delivery Planner puts the contract into the `TASK`, so the Implementation Engineer builds it in from the start.
+2. **準備** (`Cloud Engineer`): start once 設計 is `仮完了` or `完了`, in parallel with 実装準備 and 実装. Create no resource in this step:
+	- Write the resource list from the ADR into `delivery/deployment-plan.md` first, so the IaC has an approved list to follow.
+	- Write the IaC for those resources.
+	- Run read-only preflight checks: signed-in account, subscription, region, SKU availability, and quota.
+	- Validate the IaC with a build and a preview or what-if.
+	- Add the results and the cost estimate to `deployment-plan.md`.
+
+	The Cloud Engineer does not edit `src/` or `tests/`. A runtime-contract gap goes to the Lead, who routes it to the `TASK` owner.
+3. **デプロイ** (`Cloud Engineer`): start when 実装 is `仮完了` or `完了` with passing validation and the 準備 row is `終了`. Apply the approval rule below, then provision, deploy, run the smoke check, and record the endpoint and the cleanup command. Then close クラウド構成 as `Process Rules` rule 6 describes.
+4. **最終確認** starts only when both 実装 and クラウド構成 are `仮完了` or `完了`, and includes the deployment evidence.
+
+The smoke check uses one `TEST` ID that the Lead reserves for the Cloud Engineer. It links to the implementation `TASK` and its `REQ` IDs, because it verifies the same primary flow in the deployed environment. The Delivery Planner lists it in the `TASK` as run by the Cloud Engineer.
+
+### Approval for creating resources
+
+- `通常`: one `入力待ち（HIL）` right before provisioning. Show the resource list, region, SKUs, cost estimate, preview result, and cleanup command.
+- `短時間試作`: a kickoff request that names the `デプロイ先` is the user's approval to create the planned prototype resources, so there is no additional HIL. These guardrails apply:
+	- Use one new, dedicated resource group or equivalent for this project and environment, tagged with the project name.
+	- Deploy a non-production environment only: no real confidential or personal data and no custom domain or production traffic.
+	- Use the lowest-cost or free SKUs that satisfy the ADR, and only the resources in `deployment-plan.md`.
+	- Use the current signed-in CLI account and its default subscription. Record the subscription name, not credentials.
+	- Inside the dedicated group, create and update the planned resources freely, including redeploys and retries. Never modify or delete anything outside the group, and never run cleanup automatically.
+
+	Stop with `入力待ち（HIL）` when any of these holds:
+	- Sign-in or credential input is needed.
+	- The deployment needs a resource, SKU, or region outside the plan, or a change to the architecture.
+	- An operation would change or delete a resource that existed before this lane, or delete a resource in the dedicated group.
+	- The work leads toward a production release.
 
 ## Record Execution Time
 
-This section is the single definition of execution-time recording. Apply it to every project-output creation, update, or review. The records are used to compare effort across projects and to pace `短時間試作`, so every value must come from an actual clock call. Keep session-specific rows out of repository templates, README files, instructions, skills, and the uninitialized `docs/project-status.md` template.
+This section is the single definition of execution-time recording. Apply it to every project-output creation, update, or review. The records are used to compare effort and to pace `短時間試作`, so every value must come from an actual clock call. Keep session-specific rows out of repository templates, README files, instructions, skills, and the uninitialized `docs/project-status.md`.
 
-1. `execute` is the frontmatter tool set that exposes a terminal-execution tool. Call whichever terminal tool the runtime provides; its display name may differ. Whether the command can run is known only from an actual call result, so always make the call before concluding anything about it.
-2. Before the first edit or review action, invoke the terminal tool. On Windows, run this exact PowerShell command:
+1. `execute` is the tool set that exposes terminal execution. Call whichever terminal tool the runtime provides; its display name may differ. Whether the command can run is known only from an actual call result, so always make the call.
+2. Before the first edit or review action, run this exact PowerShell command on Windows:
 
 	```powershell
 	$now = [DateTimeOffset]::Now; [pscustomobject]@{ datetime = $now.ToString('yyyy-MM-dd HH:mm:ss zzz'); epochMilliseconds = $now.ToUnixTimeMilliseconds() } | ConvertTo-Json -Compress
 	```
 
-	On Linux or macOS, run a platform-equivalent command that returns both local datetime with UTC offset and Unix epoch milliseconds. The conversation date, file timestamps, and estimates are not acceptable substitutes.
-3. Accept the result when the call succeeded, `datetime` matches `YYYY-MM-DD HH:mm:ss ±HH:mm`, and `epochMilliseconds` is numeric. Append the start row to the output document, write the start to your `作業ログ` row in `docs/project-status.md` as `Update the Status Ledger` describes, and keep the epoch value for the elapsed-time calculation.
+	On Linux or macOS, run a platform-equivalent command that returns local datetime with UTC offset and Unix epoch milliseconds. The conversation date, file timestamps, and estimates are not substitutes.
+3. Accept the result when the call succeeded, `datetime` matches `YYYY-MM-DD HH:mm:ss ±HH:mm`, and `epochMilliseconds` is numeric. Append the start row to the output document, write the start to your `作業ログ` row, and keep the epoch value.
 4. If the Windows command returns an error, retry once with `Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz"`.
-5. After the substantive work and its validation, but before the final status or execution-record edit, invoke the same clock command again. Record its `datetime` as the end datetime and calculate elapsed duration from the captured epoch values. If the fallback command was required, parse the two returned datetimes with their offsets and subtract them.
-6. Append records. Never replace earlier execution rows in output documents or other `作業ログ` rows. For a phase, the HVE Lead also updates the matching `工程一覧` row: the phase start when it becomes `作業中`, and its end and duration when it becomes `仮完了`, `入力待ち（HIL）`, `確認待ち`, or `完了`.
-7. Leave a running process without an end datetime. Before entering HIL, capture the current end time; after resumption, capture a new start time. Do not count waiting time unless the record explicitly says it includes waiting time.
-8. Use `時刻未記録` for the current operation only when the runtime has no terminal tool, or when the primary call and its fallback both actually returned errors. Uncertainty about command support is not a reason; make the calls. Record the attempted commands and errors, set duration to `未記録`, and report that time recording failed. Keep `時刻未記録` for historical entries whose actual time cannot be recovered.
-9. Specialists record their own times with their own calls; a parent-captured time does not substitute. They write them in their own output document and their own `作業ログ` row, and also return the captured values, elapsed duration, and any command errors in their result.
+5. After the substantive work and its validation, but before the final status edit, run the same command again. Record the end datetime and the elapsed duration from the two epoch values, or from the two datetimes with offsets when the fallback was used.
+6. Append records. Never replace earlier rows. The HVE Lead also updates the `工程一覧` row: the start when it becomes `作業中`, and the end and duration when it is closed.
+7. Leave running work without an end datetime. Before entering HIL, capture an end time; after resuming, capture a new start time. Do not count waiting time unless the record says so.
+8. Use `時刻未記録` only when the runtime has no terminal tool, or when both commands actually returned errors. Record the attempted commands and errors, set duration to `未記録`, and report the failure.
+9. Specialists record their own times with their own calls and return the captured values, duration, and any command errors in their result.
 
 ## Update the Status Ledger
 
-This section is the single definition of when and by whom `docs/project-status.md` is updated. It exists so the user can watch every agent's progress in the file while the work runs, including parallel work, instead of seeing it only after results return.
+This section is the single definition of when and by whom `docs/project-status.md` is updated. It exists so the user can watch every agent's progress in the file while the work runs, including parallel work.
 
-1. Writers: each piece of work has one `作業ログ` row with a `W-NNN` ID. The specialist named in a row updates only that row. The read-only `Quality Reviewer` has no edit tool, so the HVE Lead sets its row to `実行中` at handoff and fills in its returned times at the end. The `Hyper Velocity Engineering Lead` writes everything else: new rows, `現在の状況`, `工程一覧`, HIL, open questions, assumptions, skipped work, and `次にすること`.
-2. Specialist updates, each made right away rather than at the end:
+1. **Writers.** Each piece of work has one `作業ログ` row with a `W-NNN` ID. The specialist named in a row updates only that row. The read-only `Quality Reviewer` has no edit tool, so the HVE Lead sets its row to `実行中` at handoff and fills in its returned times at the end. The HVE Lead writes everything else: new rows, `現在の状況`, `工程一覧`, HIL, open questions, assumptions, skipped work, and `次にすること`.
+2. **Specialist updates**, each made right away:
 	- At start: capture the clock, then set `開始日時`, `実行中`, and `最新の進捗`.
-	- After finishing each output file or other milestone named in the handoff: update `最新の進捗` with the time and what was finished, for example `14:05 research/01-market-landscape.md を作成（2/3）`.
-	- At the end, before returning the result: capture the clock, then set `終了日時`, `所要時間`, `終了`, and the final `最新の進捗`.
-3. Safe edits while others write the same file: re-read `docs/project-status.md` immediately before each edit and replace only the single line that contains your `W-NNN`. If the edit fails, re-read and retry once. If it still fails, report the missed update in your result; the HVE Lead writes it.
-4. HVE Lead updates, each made before the tool call that starts the next piece of work:
+	- After each output file or other milestone named in the handoff: update `最新の進捗` with the time and what was finished, for example `14:05 research/01-market-landscape.md を作成（1/1）`.
+	- At the end, before returning: capture the clock, then set `終了日時`, `所要時間`, `終了`, and the final `最新の進捗`.
+3. **Safe edits.** Re-read the file immediately before each edit and replace only the line that contains your `W-NNN`. If the edit fails, re-read and retry once. If it still fails, report the missed update in your result.
+4. **Lead updates**, each made before the tool call that starts the next piece of work:
 	- Before a handoff: add the `W-NNN` row with process, work, owner, output, and `依頼済み`, and pass the ID in the handoff. Set `現在の状況` and the `工程一覧` row when the process changes.
-	- Right after a specialist returns, before any other work: check that its row shows `終了` (or set `差し戻し`) with times, fill in anything missing from the returned values, and refresh `経過時間`. When several results arrive together, check each one before acting on any of them.
-	- Before switching processes: close the current `工程一覧` row (`仮完了`, `入力待ち（HIL）`, `確認待ち`, or `完了`), then set the next one to `作業中`.
-	- For work the HVE Lead does itself, including status-file edits that take real effort: add its own row and update it at start and end in the same way.
-5. Done rule: a piece of work is not done, and work that depends on it does not start, until its `作業ログ` row is `終了`.
-6. Parallel work: run specialists in parallel only when their outputs do not overlap. Each one has its own row; the next process starts only after every row of the current process is `終了`.
-7. Before ending a turn, check that no finished work is still `依頼済み` or `実行中` and that `最終更新日時` is current.
-
-## Start a Phase
-
-1. In `通常`, confirm the preceding gate is approved. In `短時間試作`, accept `仮完了` with `最後にまとめて確認` or explicit approval recorded as `完了` with `工程ごとに確認`.
-2. Read approved upstream artifacts and traceability.
-3. Identify required outputs, owners, open questions, and risks.
-4. Capture and record the phase start datetime.
-5. Set the current process to `作業中` and name the document being created.
-
-In `docs/project-status.md`, write these values as `作業中`, `現在の工程`, `現在の工程の開始日時`, and `作成中の文書`.
-
-## Complete a Phase
-
-In `通常`:
-
-1. Run each required template checklist.
-2. Check links, stable IDs, evidence, assumptions, and unresolved risks.
-3. Request an independent quality review.
-4. Capture the phase end datetime, calculate the elapsed duration, and record both before setting status to `確認待ち`.
-5. Set status to `確認待ち`; never invent user confirmation.
-6. After explicit approval, record approver and confirmation datetime, update the decision log, then activate the next phase.
-
-In the user-facing progress table, use `確認待ち` before approval and `完了` after approval.
-
-In `短時間試作`:
-
-1. Check only what is needed to support the primary flow and the next decision.
-2. Record missing evidence, assumptions, skipped documents, and risks.
-3. With `最後にまとめて確認`, set the intermediate process to `仮完了` and continue without stopping. Reserve `確認待ち` for the consolidated final review or a safety-related decision.
-4. Capture and record the phase end datetime and elapsed duration before setting it to `仮完了`, `入力待ち（HIL）`, or `確認待ち`.
-5. With `工程ごとに確認`, set an intermediate process to `入力待ち（HIL）`, fill every HIL field, and ask for `承認` or `修正`. After `承認`, record the approver and confirmation datetime, mark that process row `完了`, clear the HIL section, set the overall status to the next process's `作業中`, and start it. After `修正`, capture a new start datetime, set the process to `作業中`, clear the HIL section, apply the requested changes, rerun the lightweight check, and ask again. This rule does not replace the final review's `確認待ち` state.
+	- Right after a specialist returns, before any other work: check that its row shows `終了` (or set `差し戻し`) with times, fill in anything missing, and refresh `経過時間`. When several results arrive together, check each one before acting on any of them.
+	- Before switching processes: close the current process as `Process Rules` rule 6 describes, then set the next `工程一覧` row to `作業中`.
+	- For work the Lead does itself, add its own row and update it the same way.
+5. **Done rule.** Work that depends on a piece of work does not start until that work's row is `終了`.
+6. **Before ending a turn**, check that no finished work is still `依頼済み` or `実行中` and that `最終更新日時` is current.
 
 ## Wait for Human Input (HIL)
 
 1. Confirm the answer is truly blocking and cannot be found in existing documents or research.
 2. Set the current status to `入力待ち（HIL）` before asking.
-3. Fill in what must be decided, why it is needed, answer format, recommendation, what starts after the answer, owner, and a resume prompt.
+3. Fill in what must be decided, why, answer format, recommendation, what starts after the answer, owner, and a resume prompt.
 4. List 2-4 choices with their consequences when the decision is selectable.
 5. Ask through VS Code `askQuestions` using the same wording.
 6. After the answer, record it in the owning document, clear the HIL entry, return to `作業中`, and continue.
 
 Never leave the user with only `Blocked`, `Waiting`, or `Need input`. Always show a concrete answer example and the next work it unlocks.
 
+Always stop with HIL before production release, real confidential or personal data, regulated or safety-critical behavior, destructive operations, credentials, paid-resource creation, or an irreversible architecture choice, whatever the mode or `確認方法`. The only exception is the `短時間試作` prototype resource creation that `Cloud Deployment Lane` allows under its guardrails.
+
 ## Show the Next Action
 
 Whenever status changes, update `次にすること` with action, start condition, owner, prompt candidate, and completion guide. Recommend one prompt and list no more than two alternatives.
 
-## Reopen a Gate
+## Reopen a Process
 
 When new evidence invalidates confirmed work, record the triggering evidence, affected IDs, impact assessment, and decision in the log. Set the earliest affected process to `作業中`; later documents remain visible but are no longer authoritative until reviewed.
 
 ## Handoff Contract
 
-A handoff states current phase, approved inputs, exact output path, completion criteria, stable IDs affected, constraints, open questions, and prohibited scope. For any creation, update, or review of a project output, require the specialist to capture and return the actual start datetime, end datetime, and elapsed duration according to `Record Execution Time`. Include the `W-NNN` ID of the specialist's `作業ログ` row and the milestones to report, and tell the specialist to update only that row of `docs/project-status.md`, as `Update the Status Ledger` describes. Do not assign concurrent edits to the same artifact.
+A handoff states all of the following:
+
+- The current process, approved inputs, and the exact output path.
+- Completion criteria, including the `Write as you go` rule in `Process Rules`.
+- Reserved and affected stable IDs.
+- Constraints, open questions, and prohibited scope.
+- The `W-NNN` ID of the specialist's `作業ログ` row and the milestones to report.
+
+Require the specialist to record its own times as `Record Execution Time` describes and to update only its own row, as `Update the Status Ledger` describes. Do not assign concurrent edits to the same output file.

@@ -30,7 +30,7 @@ IDs are permanent. Never renumber or reuse a retired ID.
 
 ## Update Procedure
 
-1. Select the next unused ID by inspecting artifacts and `docs/project/traceability-matrix.md`.
+1. Use the IDs reserved for you in the handoff. Otherwise, select the next unused ID by inspecting artifacts and `docs/project/traceability-matrix.md`, and skip any ID reserved in the `作業ログ` of `docs/project-status.md`.
 2. Add the item in its owning artifact.
 3. Add or update the matrix row using IDs, not titles alone.
 4. Check both forward and backward links.

@@ -18,6 +18,13 @@ This is a read-only review procedure. The reviewer reports defects and evidence;
 6. Claims of completion are supported by reviewable evidence.
 7. Current-operation execution records follow `artifact-workflow` > `Record Execution Time`: start and end datetimes with UTC offsets from actual clock calls and a consistent elapsed duration. An unattempted clock call is a procedure finding. `時刻未記録` is acceptable only with recorded evidence that the terminal tool was absent or both commands failed; historical records whose time cannot be recovered are not findings.
 8. `docs/project-status.md` follows `artifact-workflow` > `Update the Status Ledger`: every piece of work has a `作業ログ` row, no reviewed work is still `依頼済み` or `実行中`, and the `作業ログ` and `工程一覧` times match the order in which the work actually ran.
+9. `artifact-workflow` > `Process Rules` were followed:
+	- Every process ran through its owner, in order.
+	- Parallel work ran only where those rules allow it.
+	- No specialist output was written by the HVE Lead.
+	- Each output's first creation record in `実行記録` ends no later than the start of the work that depends on it. Later update or review rows do not count.
+
+	A skipped, reordered, or Lead-written process is a High finding.
 
 ## 短時間試作 Review
 
@@ -30,6 +37,7 @@ Require all of the following:
 3. The focused validation command was executed and its real result is recorded.
 4. Assumptions, skipped work, known limitations, and next risks are explicit.
 5. No unresolved critical safety, security, privacy, compliance, destructive-operation, credential, or paid-resource decision is hidden.
+6. Every process from 開始準備 to 最終確認 has a `作業ログ` row from its owner. Only クラウド構成 may be `対象外`.
 
 For this mode:
 
@@ -71,6 +79,18 @@ Missing optional documents or broad coverage is not by itself a failure when the
 - Acceptance criteria have actual test or inspection evidence.
 - Commands and results are recorded; skipped validation is not reported as passing.
 - Documentation, task status, and traceability are updated.
+
+### Cloud Deployment
+
+Apply these checks only when a `デプロイ先` is recorded.
+
+- No cloud command, cloud tool, or cloud skill ran before 設計 closed.
+- Resources match the ADR and `delivery/deployment-plan.md`, and use the lowest-cost SKUs that meet it.
+- Preflight and preview results are recorded from actual runs.
+- Approval follows `Cloud Deployment Lane`: one HIL in `通常`, or kickoff approval within the guardrails in `短時間試作`.
+- The smoke check ran against the deployed endpoint, and its real result is recorded.
+- The cleanup command is recorded.
+- No secret appears in files, logs, or results.
 
 ## Severity
 
