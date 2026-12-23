@@ -50,7 +50,7 @@ These rules apply in both modes. They exist because speed pressure tends to caus
    - クラウド構成 (準備) with 実装準備 and 実装.
 
    Everything else runs in order.
-5. **Shared files and IDs.** `docs/project-status.md` and `docs/project/traceability-matrix.md` may be edited by parallel workers. Re-read the file immediately before each edit and change only your own rows. When parallel work creates IDs of the same type, the Lead reserves them in each handoff and writes them in the `作業` column of that `作業ログ` row, for example `予約ID: TEST-002`. Use your reserved IDs; when choosing a new ID, skip every ID reserved in `作業ログ`.
+5. **Shared files and IDs.** `docs/project-status.md` and `docs/project/traceability-matrix.md` may be edited by parallel workers. Re-read the file immediately before each edit and change only your own rows. When parallel work creates IDs of the same type, the Lead reserves them in each handoff and writes them in the `作業` column of that `作業ログ` row, for example `予約ID: TEST-002`. Use your reserved IDs. Otherwise, take the next ID that is unused in the artifacts and the traceability matrix, and skip every ID reserved in `作業ログ`.
 6. **Close, check, then start.** Close each process in this order, and start work that depends on it only after the last step:
    1. The owner returns, and its outputs meet rule 3.
    2. The Lead runs the transition check below. If any item fails, send the work back to its owner.
@@ -66,7 +66,7 @@ These rules apply in both modes. They exist because speed pressure tends to caus
 
 1. Run each required template checklist, and check links, stable IDs, evidence, assumptions, and unresolved risks.
 2. Request an independent quality review.
-3. Close the process as rule 6 describes, with `確認待ち` as its state. Never invent a person's confirmation.
+3. Close the process as rule 6 describes, with `確認待ち` as its state, and fill in the HIL section as `Wait for Human Input (HIL)` describes. Never invent a person's confirmation.
 4. After explicit approval, record the approver and confirmation datetime, update the decision log, mark the row `完了`, and start the next process.
 
 ## 短時間試作
@@ -118,7 +118,7 @@ Specialists accept an upstream process that is `仮完了` as their entry criter
 
 - `最後にまとめて確認`: close the process as `仮完了` (`Process Rules` rule 6) and start the next one without stopping.
 - `工程ごとに確認`: close the process as `入力待ち（HIL）` (`Process Rules` rule 6), show the outputs, check result, omissions, risks, and assumptions adopted, and ask for `承認` or `修正` as `Wait for Human Input (HIL)` describes. After `承認`, record the approver and datetime, mark the row `完了`, clear HIL, and start the next process. After `修正`, capture a new start time, set the process to `作業中`, apply the changes, rerun the check, and ask again.
-- Either way, 最終確認 ends at `確認待ち`.
+- Either way, 最終確認 ends at `確認待ち` with the HIL section filled in, as `Wait for Human Input (HIL)` describes.
 
 An incomplete optional document is not a reason to stop: record the gap, protect the runnable primary flow, and carry the gap to 最終確認. With `工程ごとに確認`, also include the gap in that process's confirmation.
 
@@ -128,54 +128,11 @@ Each time the clock command runs, compute the elapsed time since the kickoff sta
 
 ## Cloud Deployment Lane
 
-Use this lane only when the kickoff records a `デプロイ先`, for example Azure. It applies in both modes.
-
-### Nothing cloud-related before the architecture
+Use this lane only when the kickoff records a `デプロイ先`, for example Azure. It applies in both modes. In that case, read [cloud-lane.md](./references/cloud-lane.md) before 設計 starts. It is the single definition of the lane steps, the approval for creating resources, the guardrails, the existing-resource role assignment, and the stop conditions. Without a `デプロイ先`, do not read it.
 
 Until 設計 is `仮完了` or `完了`, nobody inspects or changes a cloud environment. This means no `az` or `azd` commands, no cloud MCP tools, no subscription, quota, or region queries, and no cloud deployment skills such as `azure-prepare`, `azure-validate`, or `azure-deploy`. The kickoff only records the target.
 
 The needed resources are unknown until the architecture is fixed, so earlier checks waste time and may pick resources the design will not use.
-
-### Lane steps
-
-The lane has one `工程一覧` row, クラウド構成, with two `作業ログ` rows: 準備 and デプロイ. The row becomes `作業中` when 準備 starts and closes only after デプロイ, so it stays open while 実装準備 and 実装 move on. Each step waits only for the processes named in it.
-
-1. **設計** (`Solution Architect`): choose the hosting service in the ADR from documentation only. Record the runtime contract the app must meet, such as listening port, configuration through environment variables, health-check path, and build output. The Delivery Planner puts the contract into the `TASK`, so the Implementation Engineer builds it in from the start.
-2. **準備** (`Cloud Engineer`): start once 設計 is `仮完了` or `完了`, in parallel with 実装準備 and 実装. Create no resource in this step:
-   - Write the resource list from the ADR into `delivery/deployment-plan.md` first, so the IaC has an approved list to follow.
-   - Write the IaC for those resources.
-   - Run read-only preflight checks: signed-in account, subscription, region, SKU availability, and quota.
-   - Validate the IaC with a build and a preview or what-if.
-   - Add the results and the cost estimate to `deployment-plan.md`.
-
-   The Cloud Engineer does not edit `src/` or `tests/`. A runtime-contract gap goes to the Lead, who routes it to the `TASK` owner.
-3. **デプロイ** (`Cloud Engineer`): start when 実装 is `仮完了` or `完了` with passing validation and the 準備 row is `終了`. Apply the approval rule below, then provision, deploy, run the smoke check, and record the endpoint and the cleanup command. Then close クラウド構成 as `Process Rules` rule 6 describes.
-4. **最終確認** starts only when both 実装 and クラウド構成 are `仮完了` or `完了`, and includes the deployment evidence.
-
-The smoke check uses one `TEST` ID that the Lead reserves for the Cloud Engineer. It links to the implementation `TASK` and its `REQ` IDs, because it verifies the same primary flow in the deployed environment. The Delivery Planner lists it in the `TASK` as run by the Cloud Engineer.
-
-### Approval for creating resources
-
-- `通常`: one `入力待ち（HIL）` right before provisioning. Show the resource list, region, SKUs, cost estimate, preview result, any role assignments on existing resources, and the cleanup and revoke commands.
-- `短時間試作`: a kickoff request that names the `デプロイ先` is the user's approval to create the planned prototype resources, so there is no additional HIL. These guardrails apply:
-  - Use one new, dedicated resource group or equivalent for this project and environment, tagged with the project name.
-  - Deploy a non-production environment only: no real confidential or personal data and no custom domain or production traffic.
-  - Use the lowest-cost or free SKUs that satisfy the ADR, and only the resources in `deployment-plan.md`.
-  - Use the current signed-in CLI account and its default subscription. Record the subscription name, not credentials.
-  - Inside the dedicated group, create and update the planned resources freely, including redeploys and retries. Never modify or delete anything outside the group, except the role assignment below, and never run cleanup automatically.
-  - Existing-resource role assignment: when the kickoff request names an existing resource that the app uses, for example an existing Foundry resource, and `deployment-plan.md` lists the assignment, add a role assignment on that resource. All of these must hold:
-    - The assignee is a managed identity created in the dedicated group.
-    - The scope is that resource only, not its resource group or subscription.
-    - The role is the least-privileged data-plane role the ADR needs, for example `Azure AI User` or `Cognitive Services OpenAI User`. Never Owner, Contributor, User Access Administrator, Role Based Access Control Administrator, or any role that can change the resource or grant access.
-    - Only add. Never change or remove existing role assignments, and never change the resource's settings.
-    - Record the revoke command in `deployment-plan.md`, because cleanup of the dedicated group does not remove this assignment.
-
-  Do not stop for any of these. Skip that operation, finish what the guardrails allow, record the skipped operation with the reason and the command to run it later in `deployment-plan.md`, and carry it to 最終確認:
-  - Sign-in or credential input is needed.
-  - The deployment needs a resource, SKU, or region outside the plan, or a change to the architecture.
-  - An operation would change or delete a resource that existed before this lane, other than the existing-resource role assignment above, or delete a resource in the dedicated group.
-  - A role assignment falls outside the existing-resource rule above, or the signed-in account lacks permission to create it.
-  - The work leads toward a production release.
 
 ## Record Execution Time
 
@@ -213,27 +170,28 @@ This section is the single definition of when and by whom `docs/project-status.m
    - Before switching processes: close the current process as `Process Rules` rule 6 describes, then set the next `工程一覧` row to `作業中`.
    - For work the Lead does itself, add its own row and update it the same way.
 5. **Done rule.** Work that depends on a piece of work does not start until that work's row is `終了`.
-6. **Before ending a turn**, check that no finished work is still `依頼済み` or `実行中` and that `最終更新日時` is current.
+6. **Before ending a turn**, check that no finished work is still `依頼済み` or `実行中`, that `最終更新日時` is current, and that the HIL section is filled in when anything waits for the user and is `入力待ちなし` when nothing does.
 
 ## Wait for Human Input (HIL)
 
 Only the HVE Lead asks the user, and only in the main chat. A question raised inside a subagent or a nested model pass appears only in that nested view, so the user may never see it before it times out.
 
 - **Specialists never ask the user.** When a missing decision blocks the work, a specialist stops and returns an `入力が必要` request to the Lead: what must be decided, why it blocks the work, 2-4 choices with their consequences, and a recommendation. When the decision involves a risky operation (`Risky operations`), the recommendation is the safe alternative. The Lead asks it as described below, or adopts the recommendation in `短時間試作`. The specialist ends its `作業ログ` row as `終了` with `入力が必要` in `最新の進捗`; after the answer, the Lead adds a new row to resume the work.
+- **Every wait uses the HIL section.** Fill in `入力待ち（HIL）` and its `選択肢` in `docs/project-status.md` whenever the next step needs the user: a blocking question, and every `確認待ち`, including 開始準備 in `通常` and 最終確認 in both modes. For a confirmation, set the `状態` in the HIL section to `入力待ち（HIL）`, offer at least `承認` and `修正`, and keep `確認待ち` in `現在の状況` and `工程一覧`. An empty HIL section tells the user, and the dashboard, that nothing is waiting.
 - **Ask before delegating.** Ask blocking questions before starting the work that needs the answer. Do not start subagents in the same turn as a blocking question.
 
 Steps:
 
 1. Confirm the answer is truly blocking and cannot be found in existing documents or research.
-2. Set the current status to `入力待ち（HIL）` before asking.
-3. Fill in what must be decided, why, answer format, recommendation, what starts after the answer, owner, and a resume prompt.
-4. List 2-4 choices with their consequences when the decision is selectable.
+2. Set the current status to `入力待ち（HIL）` before asking, or keep `確認待ち` for a confirmation.
+3. Set the `状態` in the HIL section to `入力待ち（HIL）`, and fill in what must be decided, why, answer format, recommendation, what starts after the answer, owner, and a resume prompt.
+4. List 2-4 choices with their consequences in `選択肢` when the decision is selectable, and start `おすすめ` with the label of the recommended choice.
 5. Write the question and numbered choices in the chat message, then ask through VS Code `askQuestions` using the same wording. The written choices let the user answer by number or free text even when the question UI is not shown.
 6. Handle a question that gets no explicit answer (a timeout, a skip, or an empty result) by mode. Use the `通常` rule while the mode is not yet set.
    - `通常`: it is not an answer. Keep `入力待ち（HIL）`, end the turn with the choices shown, and wait for a reply. Never continue with a default.
-   - `短時間試作`: continue with the recommended choice. Record it as an assumption (`タイムアウトのため推奨を採用`) in the owning document and in `docs/project-status.md`, say so in the chat with how to change it, clear HIL, and continue. This applies to the kickoff question. A process confirmation under `工程ごとに確認` is the exception: a timeout is not an answer, so keep `入力待ち（HIL）`, end the turn with the choices shown, and wait for `承認` or `修正`. A timeout never counts as a person's `承認` and never closes 最終確認. Questions in the middle of a run are not asked at all in this mode; see `No mid-run stops in 短時間試作`.
+   - `短時間試作`: continue with the recommended choice. Record it as an assumption (`タイムアウトのため推奨を採用`) in the owning document and in `docs/project-status.md`, say so in the chat with how to change it, clear HIL, and continue. This applies to the kickoff question. A process confirmation under `工程ごとに確認` is the exception: a timeout is not an answer, so keep `入力待ち（HIL）`, end the turn with the choices shown, and wait for `承認` or `修正`. The same applies to 最終確認: keep `確認待ち` and the filled HIL section until an explicit answer. A timeout never counts as a person's `承認`. Questions in the middle of a run are not asked at all in this mode; see `No mid-run stops in 短時間試作`.
    - If `askQuestions` is unavailable, no timeout happens: end the turn with the choices shown and wait, in both modes.
-7. After the answer or the `短時間試作` timeout default, record it in the owning document, clear the HIL entry, return to `作業中`, and continue.
+7. After the answer or the `短時間試作` timeout default, record it in the owning document, and clear the HIL entry by setting its `状態` to `入力待ちなし`. After `承認`, mark the process `完了`; otherwise return to `作業中`. Then continue.
 
 Never leave the user with only `Blocked`, `Waiting`, or `Need input`. Always show a concrete answer example and the next work it unlocks.
 
@@ -242,7 +200,7 @@ Never leave the user with only `Blocked`, `Waiting`, or `Need input`. Always sho
 These operations are risky: production release, real confidential or personal data, regulated or safety-critical behavior, destructive operations, credentials, paid-resource creation, and irreversible architecture choices.
 
 - `通常`: always stop with HIL before them and wait for an explicit answer, even after a timeout.
-- `短時間試作`: never stop mid-run for them. Do not perform them. Take the safe alternative instead: dummy data instead of real data, no production release, no credential input, no deletion, and a reversible design. Record what was skipped, why, and how to do it later as an assumption in `docs/project-status.md`, and list it in 最終確認. The only allowed operations are the prototype resource creation and the existing-resource role assignment that `Cloud Deployment Lane` permits under its guardrails.
+- `短時間試作`: never stop mid-run for them. Do not perform them. Take the safe alternative instead: dummy data instead of real data, no production release, no credential input, no deletion, and a reversible design. Record what was skipped, why, and how to do it later as an assumption in `docs/project-status.md`, and list it in 最終確認. The only allowed operations are the prototype resource creation and the existing-resource role assignment that [cloud-lane.md](./references/cloud-lane.md) permits under its guardrails.
 
 ### No mid-run stops in 短時間試作
 

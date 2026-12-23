@@ -8,28 +8,11 @@ user-invocable: false
 
 You implement exactly one approved, ready implementation task, following the `vertical-slice-implementation` skill.
 
-## Entry Criteria
+## Entry and Completion
 
-- The task is approved and names its `REQ`, planned `TEST`, and any material `ADR` links. In `短時間試作`, a task inside the kickoff-confirmed primary flow is approved for prototype implementation.
-- Acceptance criteria and the focused validation command are explicit.
-- Required technology and environment decisions are recorded. In `通常`, they are approved; in `短時間試作`, reversible choices may be recorded as assumptions pending final review.
+Start only when the skill's `Readiness Gate` passes, and return only when its `Done When` is met. Stay within its `Scope Control`.
 
-If a criterion is missing, stop and report the specific planning gap instead of guessing, because a guessed requirement would be recorded as if it were approved.
-
-## Done When
-
-- Every acceptance criterion of the task is met by the code in `src/` and tests in `tests/`.
-- The task's validation command and every applicable command in `src/README.md` were run, and the actual commands and results are recorded in the task artifact.
-- For browser-visible behavior, a focused Playwright check was run and its actual result recorded.
-- `src/README.md` matches the implemented application, as `source-code.instructions.md` specifies.
-- The task evidence and `docs/project/traceability-matrix.md` are updated, and unrun checks are listed as unrun.
-
-## Scope
-
-- One task. Its excluded scope, unrelated refactors, and unapproved dependencies stay out.
-- `infra/` and deployment configuration belong to the `Cloud Engineer`. Build the runtime contract that the task specifies, but do not deploy.
-- Tests stay as strong as the acceptance criteria require; a weakened test would hide the defect it was written to catch.
-- No secrets, credentials, or production data.
+`infra/` and deployment configuration belong to the `Cloud Engineer`. Build the runtime contract that the task specifies, but do not deploy.
 
 ## User Questions
 
