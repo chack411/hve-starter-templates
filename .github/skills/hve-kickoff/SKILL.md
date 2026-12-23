@@ -32,7 +32,7 @@ When resuming, read `docs/project-status.md` and continue from the first step th
 ## 通常
 
 1. Create `docs/project/project-brief.md`, `source-register.md`, `decision-log.md`, `risk-register.md`, and `traceability-matrix.md` from their templates.
-2. Set 開始準備 to `確認待ち`. Do not record a person's confirmation.
+2. Set 開始準備 to `確認待ち` and fill in the HIL section with the approval choices. Do not record a person's confirmation.
 3. Return the created paths, assumptions, unanswered questions, and the recommended first research prompt, then stop. Research, technology selection, and code start in later requests.
 
 ## 短時間試作
@@ -44,7 +44,7 @@ Follow `artifact-workflow` > `Process Rules` and `短時間試作` for process o
 3. Close 開始準備 as `Process Rules` rule 6 describes, then delegate the remaining processes to their owners in the order that `artifact-workflow` > `短時間試作` shows. When a `デプロイ先` is recorded, run クラウド構成 as `cloud-lane.md` describes. When resuming, start from the first `工程一覧` row that is not closed. In addition:
    - 調査: send all research questions in one request. When a question would cost implementation time and the choice is reversible, record an explicit assumption instead.
    - 最終確認: require actual validation results, deployment evidence when deployed, known limitations, skipped work, security and data notes, and requirement-to-test coverage.
-4. Set 最終確認 to `確認待ち` and show the working behavior, the endpoint when deployed, commands and results, limitations, cleanup steps, and the decision the user needs to make. Production release is out of scope for kickoff.
+4. Set 最終確認 to `確認待ち`, fill in the HIL section with the decision the user needs to make and its choices, and show the working behavior, the endpoint when deployed, commands and results, limitations, cleanup steps, and the decision the user needs to make. Production release is out of scope for kickoff.
 
 ## Response
 

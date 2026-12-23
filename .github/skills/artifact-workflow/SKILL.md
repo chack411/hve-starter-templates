@@ -66,7 +66,7 @@ These rules apply in both modes. They exist because speed pressure tends to caus
 
 1. Run each required template checklist, and check links, stable IDs, evidence, assumptions, and unresolved risks.
 2. Request an independent quality review.
-3. Close the process as rule 6 describes, with `確認待ち` as its state. Never invent a person's confirmation.
+3. Close the process as rule 6 describes, with `確認待ち` as its state, and fill in the HIL section as `Wait for Human Input (HIL)` describes. Never invent a person's confirmation.
 4. After explicit approval, record the approver and confirmation datetime, update the decision log, mark the row `完了`, and start the next process.
 
 ## 短時間試作
@@ -118,7 +118,7 @@ Specialists accept an upstream process that is `仮完了` as their entry criter
 
 - `最後にまとめて確認`: close the process as `仮完了` (`Process Rules` rule 6) and start the next one without stopping.
 - `工程ごとに確認`: close the process as `入力待ち（HIL）` (`Process Rules` rule 6), show the outputs, check result, omissions, risks, and assumptions adopted, and ask for `承認` or `修正` as `Wait for Human Input (HIL)` describes. After `承認`, record the approver and datetime, mark the row `完了`, clear HIL, and start the next process. After `修正`, capture a new start time, set the process to `作業中`, apply the changes, rerun the check, and ask again.
-- Either way, 最終確認 ends at `確認待ち`.
+- Either way, 最終確認 ends at `確認待ち` with the HIL section filled in, as `Wait for Human Input (HIL)` describes.
 
 An incomplete optional document is not a reason to stop: record the gap, protect the runnable primary flow, and carry the gap to 最終確認. With `工程ごとに確認`, also include the gap in that process's confirmation.
 
@@ -170,27 +170,28 @@ This section is the single definition of when and by whom `docs/project-status.m
    - Before switching processes: close the current process as `Process Rules` rule 6 describes, then set the next `工程一覧` row to `作業中`.
    - For work the Lead does itself, add its own row and update it the same way.
 5. **Done rule.** Work that depends on a piece of work does not start until that work's row is `終了`.
-6. **Before ending a turn**, check that no finished work is still `依頼済み` or `実行中` and that `最終更新日時` is current.
+6. **Before ending a turn**, check that no finished work is still `依頼済み` or `実行中`, that `最終更新日時` is current, and that the HIL section is filled in when anything waits for the user and is `入力待ちなし` when nothing does.
 
 ## Wait for Human Input (HIL)
 
 Only the HVE Lead asks the user, and only in the main chat. A question raised inside a subagent or a nested model pass appears only in that nested view, so the user may never see it before it times out.
 
 - **Specialists never ask the user.** When a missing decision blocks the work, a specialist stops and returns an `入力が必要` request to the Lead: what must be decided, why it blocks the work, 2-4 choices with their consequences, and a recommendation. When the decision involves a risky operation (`Risky operations`), the recommendation is the safe alternative. The Lead asks it as described below, or adopts the recommendation in `短時間試作`. The specialist ends its `作業ログ` row as `終了` with `入力が必要` in `最新の進捗`; after the answer, the Lead adds a new row to resume the work.
+- **Every wait uses the HIL section.** Fill in `入力待ち（HIL）` and its `選択肢` in `docs/project-status.md` whenever the next step needs the user: a blocking question, and every `確認待ち`, including 開始準備 in `通常` and 最終確認 in both modes. For a confirmation, set the `状態` in the HIL section to `入力待ち（HIL）`, offer at least `承認` and `修正`, and keep `確認待ち` in `現在の状況` and `工程一覧`. An empty HIL section tells the user, and the dashboard, that nothing is waiting.
 - **Ask before delegating.** Ask blocking questions before starting the work that needs the answer. Do not start subagents in the same turn as a blocking question.
 
 Steps:
 
 1. Confirm the answer is truly blocking and cannot be found in existing documents or research.
-2. Set the current status to `入力待ち（HIL）` before asking.
-3. Fill in what must be decided, why, answer format, recommendation, what starts after the answer, owner, and a resume prompt.
-4. List 2-4 choices with their consequences when the decision is selectable.
+2. Set the current status to `入力待ち（HIL）` before asking, or keep `確認待ち` for a confirmation.
+3. Set the `状態` in the HIL section to `入力待ち（HIL）`, and fill in what must be decided, why, answer format, recommendation, what starts after the answer, owner, and a resume prompt.
+4. List 2-4 choices with their consequences in `選択肢` when the decision is selectable, and start `おすすめ` with the label of the recommended choice.
 5. Write the question and numbered choices in the chat message, then ask through VS Code `askQuestions` using the same wording. The written choices let the user answer by number or free text even when the question UI is not shown.
 6. Handle a question that gets no explicit answer (a timeout, a skip, or an empty result) by mode. Use the `通常` rule while the mode is not yet set.
    - `通常`: it is not an answer. Keep `入力待ち（HIL）`, end the turn with the choices shown, and wait for a reply. Never continue with a default.
-   - `短時間試作`: continue with the recommended choice. Record it as an assumption (`タイムアウトのため推奨を採用`) in the owning document and in `docs/project-status.md`, say so in the chat with how to change it, clear HIL, and continue. This applies to the kickoff question. A process confirmation under `工程ごとに確認` is the exception: a timeout is not an answer, so keep `入力待ち（HIL）`, end the turn with the choices shown, and wait for `承認` or `修正`. A timeout never counts as a person's `承認` and never closes 最終確認. Questions in the middle of a run are not asked at all in this mode; see `No mid-run stops in 短時間試作`.
+   - `短時間試作`: continue with the recommended choice. Record it as an assumption (`タイムアウトのため推奨を採用`) in the owning document and in `docs/project-status.md`, say so in the chat with how to change it, clear HIL, and continue. This applies to the kickoff question. A process confirmation under `工程ごとに確認` is the exception: a timeout is not an answer, so keep `入力待ち（HIL）`, end the turn with the choices shown, and wait for `承認` or `修正`. The same applies to 最終確認: keep `確認待ち` and the filled HIL section until an explicit answer. A timeout never counts as a person's `承認`. Questions in the middle of a run are not asked at all in this mode; see `No mid-run stops in 短時間試作`.
    - If `askQuestions` is unavailable, no timeout happens: end the turn with the choices shown and wait, in both modes.
-7. After the answer or the `短時間試作` timeout default, record it in the owning document, clear the HIL entry, return to `作業中`, and continue.
+7. After the answer or the `短時間試作` timeout default, record it in the owning document, and clear the HIL entry by setting its `状態` to `入力待ちなし`. After `承認`, mark the process `完了`; otherwise return to `作業中`. Then continue.
 
 Never leave the user with only `Blocked`, `Waiting`, or `Need input`. Always show a concrete answer example and the next work it unlocks.
 

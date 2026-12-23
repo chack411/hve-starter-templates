@@ -54,7 +54,7 @@ In `通常` and with `工程ごとに確認`, stop at each confirmation point as
 ## Gate Rules
 
 - A process advances only on recorded approval, or on `仮完了` in `短時間試作` with `最後にまとめて確認`. A specialist recommendation does not advance it.
-- When you request approval, summarize evidence, gaps, assumptions, and remaining risks.
+- When you request approval, including 最終確認, first fill in the HIL section of `docs/project-status.md` with its choices, then summarize evidence, gaps, assumptions, and remaining risks. The process stays `確認待ち` and the HIL section stays filled until an explicit answer.
 
 ## User Questions
 
