@@ -1,0 +1,51 @@
+{
+    "version": 1,
+    "initialization": "module",
+    "canvases": [
+        {
+            "id": "hve-dashboard",
+            "displayName": "HVE 進捗ダッシュボード",
+            "description": "docs/project-status.md を中心に、工程・作業ログ・入力待ち・関連文書をまとめて表示するダッシュボード。",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "statusPath": {
+                        "type": "string",
+                        "description": "リポジトリ直下からの進捗表のパス。既定は docs/project-status.md。",
+                        "pattern": "^docs/.+\\.md$"
+                    },
+                    "document": {
+                        "type": "string",
+                        "description": "開いたときに右側に表示する docs/ 配下の文書パス。",
+                        "pattern": "^docs/.+\\.md$"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "actions": [
+                {
+                    "name": "refresh",
+                    "description": "表示中のダッシュボードを最新のファイル内容で再読み込みする。",
+                    "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+                },
+                {
+                    "name": "show_document",
+                    "description": "docs/ 配下の Markdown 文書を右側の文書ビューに表示する。",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                            "path": { "type": "string", "pattern": "^docs/.+\\.md$", "description": "例: docs/project/traceability-matrix.md" }
+                        },
+                        "required": ["path"],
+                        "additionalProperties": false
+                    }
+                },
+                {
+                    "name": "get_summary",
+                    "description": "進捗表を解析した要約（現在の工程、状態、工程一覧、入力待ち、未完了の作業）を返す。",
+                    "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+                }
+            ]
+        }
+    ]
+}
