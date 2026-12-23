@@ -104,6 +104,6 @@ Apply these checks only when a `デプロイ先` is recorded.
 
 - `PASS`: exit criteria are met with no unresolved critical or high finding.
 - `CONDITIONAL`: only explicit non-critical actions remain, with owners and due conditions.
-- `FAIL`: required evidence, coverage, consistency, or validation is absent or contradictory.
+- `FAIL`: required outputs, evidence, approval, coverage, consistency, or validation is absent or contradictory.
 
 List findings first, then coverage summary, verdict, required actions, and residual risks.

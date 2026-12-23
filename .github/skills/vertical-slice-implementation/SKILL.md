@@ -15,8 +15,9 @@ Before editing, confirm that the task:
 - defines observable acceptance criteria and excluded scope
 - names planned test IDs and a focused validation command
 - has no blocking open question
+- has its required technology and environment decisions recorded: approved in `通常`; in `短時間試作`, reversible choices may be assumptions pending final review
 
-When an item is absent, stop and report the planning gap.
+When an item is absent, stop and report the specific planning gap instead of guessing, because a guessed requirement would be recorded as if it were approved.
 
 ## Working Approach
 
@@ -26,15 +27,16 @@ Read the task with its linked `REQ`, `ADR`, risk, and test-strategy sections, th
 
 1. All acceptance criteria pass through the task's validation command, run in this session.
 2. `src/README.md` matches the implemented application as `.github/instructions/source-code.instructions.md` specifies, and each command it documents was run.
-3. The task artifact records changed paths, commands with their actual results, unrun checks labeled as unrun, and remaining risks.
-4. `docs/project/traceability-matrix.md` links the task to its `REQ` and `TEST` IDs.
+3. For browser-visible behavior, a focused Playwright check was run and its actual result recorded.
+4. The task artifact records changed paths, commands with their actual results, unrun checks labeled as unrun, and remaining risks.
+5. `docs/project/traceability-matrix.md` links the task to its `REQ` and `TEST` IDs.
 
 ## Scope Control
 
 - One task per invocation.
 - Preserve existing patterns and public contracts unless the task changes them.
-- Leave unrelated refactors and dependency upgrades out.
-- Keep tests and quality gates at the strength the task requires.
+- Leave unrelated refactors, dependency upgrades, and unapproved dependencies out.
+- Keep tests and quality gates at the strength the task requires; a weakened test would hide the defect it was written to catch.
 - Add no secrets, credentials, or copied production data.
 
 ## Completion Report

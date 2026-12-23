@@ -38,13 +38,7 @@ Create no resources in this step.
 
 ## Stop and Report
 
-When any of these holds, do not ask the user yourself. In `通常`, stop and return to the Lead with an `入力が必要` request, as `artifact-workflow` > `Wait for Human Input (HIL)` describes. In `短時間試作`, do not stop: skip that operation, finish what the guardrails allow, record the skipped operation, its reason, and the command to run it later in `deployment-plan.md`, and report it to the Lead for 最終確認.
-
-- Sign-in or credential input is needed.
-- A preflight check shows the plan cannot work, or a resource, SKU, or region outside the plan is needed.
-- An operation would change or delete a resource that existed before this lane, other than an existing-resource role assignment allowed by `cloud-lane.md`, or delete a resource in the dedicated group.
-- A role assignment falls outside that rule, or the signed-in account lacks permission to create it.
-- The work leads toward a production release.
+Follow `cloud-lane.md` > `Stop conditions`. Never ask the user yourself.
 
 Never put secrets, keys, or connection strings in files, logs, or results.
 

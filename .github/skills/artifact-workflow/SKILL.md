@@ -128,7 +128,7 @@ Each time the clock command runs, compute the elapsed time since the kickoff sta
 
 ## Cloud Deployment Lane
 
-Use this lane only when the kickoff records a `デプロイ先`, for example Azure. It applies in both modes. In that case, read [cloud-lane.md](./references/cloud-lane.md) before 設計 starts. It is the single definition of the lane steps, the approval for creating resources, the guardrails, and the existing-resource role assignment. Without a `デプロイ先`, do not read it.
+Use this lane only when the kickoff records a `デプロイ先`, for example Azure. It applies in both modes. In that case, read [cloud-lane.md](./references/cloud-lane.md) before 設計 starts. It is the single definition of the lane steps, the approval for creating resources, the guardrails, the existing-resource role assignment, and the stop conditions. Without a `デプロイ先`, do not read it.
 
 Until 設計 is `仮完了` or `完了`, nobody inspects or changes a cloud environment. This means no `az` or `azd` commands, no cloud MCP tools, no subscription, quota, or region queries, and no cloud deployment skills such as `azure-prepare`, `azure-validate`, or `azure-deploy`. The kickoff only records the target.
 

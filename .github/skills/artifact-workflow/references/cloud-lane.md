@@ -36,9 +36,18 @@ The smoke check uses one `TEST` ID that the Lead reserves for the Cloud Engineer
     - Only add. Never change or remove existing role assignments, and never change the resource's settings.
     - Record the revoke command in `deployment-plan.md`, because cleanup of the dedicated group does not remove this assignment.
 
-  Do not stop for any of these. Skip that operation, finish what the guardrails allow, record the skipped operation with the reason and the command to run it later in `deployment-plan.md`, and carry it to 最終確認:
-  - Sign-in or credential input is needed.
-  - The deployment needs a resource, SKU, or region outside the plan, or a change to the architecture.
-  - An operation would change or delete a resource that existed before this lane, other than the existing-resource role assignment above, or delete a resource in the dedicated group.
-  - A role assignment falls outside the existing-resource rule above, or the signed-in account lacks permission to create it.
-  - The work leads toward a production release.
+## Stop conditions
+
+When any condition below holds, the `Cloud Engineer` does not ask the user.
+
+- `通常`: stop and return an `入力が必要` request to the Lead, as `Wait for Human Input (HIL)` describes.
+- `短時間試作`: do not stop. Skip that operation, finish what the guardrails allow, record the skipped operation with the reason and the command to run it later in `deployment-plan.md`, and report it to the Lead for 最終確認.
+
+Conditions:
+
+- Sign-in or credential input is needed.
+- A preflight check shows the plan cannot work.
+- The deployment needs a resource, SKU, or region outside the plan, or a change to the architecture.
+- An operation would change or delete a resource that existed before this lane, other than the existing-resource role assignment above, or delete a resource in the dedicated group.
+- A role assignment falls outside the existing-resource rule above, or the signed-in account lacks permission to create it.
+- The work leads toward a production release.
