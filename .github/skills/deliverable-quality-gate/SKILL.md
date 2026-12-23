@@ -87,7 +87,7 @@ Apply these checks only when a `デプロイ先` is recorded.
 - No cloud command, cloud tool, or cloud skill ran before 設計 closed.
 - Resources match the ADR and `delivery/deployment-plan.md`, and use the lowest-cost SKUs that meet it.
 - Preflight and preview results are recorded from actual runs.
-- Approval follows `Cloud Deployment Lane`: one HIL in `通常`, or kickoff approval within the guardrails in `短時間試作`.
+- Approval follows `.github/skills/artifact-workflow/references/cloud-lane.md`: one HIL in `通常`, or kickoff approval within the guardrails in `短時間試作`.
 - Any role assignment on an existing resource targets a resource the kickoff named, is listed in `deployment-plan.md`, uses a least-privileged data-plane role scoped to that resource for a managed identity from the dedicated group, and has a recorded revoke command.
 - The smoke check ran against the deployed endpoint, and its real result is recorded.
 - The cleanup command is recorded.

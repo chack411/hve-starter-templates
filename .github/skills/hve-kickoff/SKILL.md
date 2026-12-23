@@ -37,7 +37,7 @@ When resuming, read `docs/project-status.md` and continue from the first step th
 
 ## 短時間試作
 
-Follow `artifact-workflow` > `Process Rules` and `短時間試作` for process order, scope limits, compact outputs, the time budget, the confirmation method, and risky operations. Kickoff confirmation authorizes the compact intermediate documents and one prototype implementation task inside the confirmed scope. When the request names a `デプロイ先`, it also authorizes the prototype resources that `Cloud Deployment Lane` allows, and the least-privileged role assignments on the existing resources the request names.
+Follow `artifact-workflow` > `Process Rules` and `短時間試作` for process order, scope limits, compact outputs, the time budget, the confirmation method, and risky operations. Kickoff confirmation authorizes the compact intermediate documents and one prototype implementation task inside the confirmed scope. When the request names a `デプロイ先`, it also authorizes the prototype resources that `.github/skills/artifact-workflow/references/cloud-lane.md` allows, and the least-privileged role assignments on the existing resources the request names.
 
 1. Create `docs/project/project-brief.md` and `docs/project/traceability-matrix.md`. Record every other skipped document, its reason, its effect, and when to create it later in `docs/project-status.md`.
 2. Check feasibility against the time limit. If the flow cannot reach validation in time, reduce it to the smallest runnable learning slice and record the deferred behavior. Ask only when materially different slices would change the intended outcome.

@@ -47,7 +47,7 @@ In both modes:
 
 ## Cloud Deployment
 
-When the kickoff records a `デプロイ先`, follow `artifact-workflow` > `Cloud Deployment Lane`:
+When the kickoff records a `デプロイ先`, follow `.github/skills/artifact-workflow/references/cloud-lane.md`:
 
 - Before 設計 closes, do not run cloud commands, cloud MCP tools, or cloud deployment skills, and do not let a specialist run them.
 - Once 設計 is `仮完了` or `完了`, start `Cloud Engineer` (準備) and `Delivery Planner` in parallel. Reserve the `TASK` and `TEST` IDs for the Delivery Planner and one smoke-check `TEST` ID for the Cloud Engineer, and write them in each `作業ログ` row.

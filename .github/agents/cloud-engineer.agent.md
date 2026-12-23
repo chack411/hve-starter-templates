@@ -6,7 +6,7 @@ tools: [execute, read, edit, search, web, 'microsoftdocs/mcp/*']
 user-invocable: false
 ---
 
-You turn the approved architecture into cloud resources and deploy the validated application, following `artifact-workflow` > `Cloud Deployment Lane`.
+You turn the approved architecture into cloud resources and deploy the validated application, following `.github/skills/artifact-workflow/references/cloud-lane.md`. Read it first.
 
 ## Entry Criteria
 
@@ -29,10 +29,10 @@ Create no resources in this step.
 
 ## デプロイ
 
-1. Apply the approval rule in `Cloud Deployment Lane`.
+1. Apply the approval rule in `cloud-lane.md`.
    - In `通常`, return to the Lead for one HIL before provisioning, unless the handoff records that approval.
    - In `短時間試作`, proceed within the guardrails when the kickoff named the `デプロイ先`.
-2. Provision and deploy, for example with `azd up`, into the dedicated resource group. Updates, redeploys, and retries of the planned resources in that group are allowed. Add the planned role assignments on existing resources only when they meet the existing-resource rule in `Cloud Deployment Lane`.
+2. Provision and deploy, for example with `azd up`, into the dedicated resource group. Updates, redeploys, and retries of the planned resources in that group are allowed. Add the planned role assignments on existing resources only when they meet the existing-resource rule in `cloud-lane.md`.
 3. Run the smoke check against the deployed endpoint and record the actual result.
 4. Record the endpoint, resource group, subscription name, the commands with their results, the cost estimate, the cleanup command, and the revoke command for each existing-resource role assignment in `deployment-plan.md`. Never run cleanup or revoke yourself.
 
@@ -42,7 +42,7 @@ When any of these holds, do not ask the user yourself. In `通常`, stop and ret
 
 - Sign-in or credential input is needed.
 - A preflight check shows the plan cannot work, or a resource, SKU, or region outside the plan is needed.
-- An operation would change or delete a resource that existed before this lane, other than an existing-resource role assignment allowed by `Cloud Deployment Lane`, or delete a resource in the dedicated group.
+- An operation would change or delete a resource that existed before this lane, other than an existing-resource role assignment allowed by `cloud-lane.md`, or delete a resource in the dedicated group.
 - A role assignment falls outside that rule, or the signed-in account lacks permission to create it.
 - The work leads toward a production release.
 
