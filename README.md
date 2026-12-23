@@ -2,6 +2,8 @@
 
 GitHub Copilot と Visual Studio Code を使って、調査からアプリの実装と確認まで進めるためのテンプレートです。この進め方を **Hyper Velocity Engineering (HVE)** と呼びます。AIを使って作業を速めながら、判断の根拠、要件とのつながり、テスト結果、人による確認を残します。
 
+HVE に本格的に取り組む場合は、Microsoft の公式プロジェクトである [HVE Core](https://microsoft.github.io/hve-core/) を参照してください。このリポジトリは、HVE の考え方をもとに、手軽に始められるよう軽量に設計したテンプレートです。HVE Core を置き換えるものではありません。
+
 テンプレート本体は業務アプリケーション全般に利用できます。工数管理ダッシュボードの記入例も用意しています。
 
 ## はじめ方
@@ -18,6 +20,16 @@ GitHub Copilot と Visual Studio Code を使って、調査からアプリの実
 6. 各工程で作った文書を確認し、[プロジェクト進捗](./docs/project-status.md)の確認欄を更新してから次へ進みます。
 
 各エージェントはモデルを固定していません。チャットのモデル選択画面で選んだモデルをそのまま使います。おすすめは Copilot Fusion です。Fusion は作業ごとにモデルを自動で選びます。使うときは、設定 `chat.copilot.dynamicAutoTiers.enabled` を有効にし、Copilot の新しいチャットを開きます。そのうえでモデル選択画面から **Copilot Fusion** を選び、段階（Standard、High、Max）を選びます。まず `Standard` で試し、結果が足りないときだけ上げてください。Fusion が表示されない場合は、ほかのモデルを選んでください。
+
+### GitHub Copilot アプリで進捗を見る
+
+このリポジトリには、[プロジェクト進捗](./docs/project-status.md)の内容を表示する **HVE 進捗ダッシュボード** が含まれています。
+
+1. GitHub Copilot アプリで、このリポジトリの HVE 作業に使っているローカル セッションを開きます。手元の進捗表を見るために新しいセッションを始める場合は、環境に **このコンピューター**、ワークスペースに **現在のチェックアウト** を選びます。
+2. チャットに `HVE 進捗ダッシュボードを開いて` と入力します。
+3. 右側のパネルで、工程の状態、担当エージェントの作業ログ、入力待ち（人の回答が必要な内容）、関連文書を確認します。
+
+詳しくは GitHub の公式ドキュメント「[GitHub Copilot アプリでのキャンバス拡張機能の操作](https://docs.github.com/ja/copilot/how-tos/github-copilot-app/working-with-canvas-extensions)」を参照してください。
 
 ## 短時間で試作する
 
@@ -149,6 +161,7 @@ HILは、人の入力がないと次へ進めない状態です。入力待ち�
 ## フォルダー
 
 - `.github/agents/`: 全体の進行役と専門エージェント
+- `.github/extensions/`: GitHub Copilot アプリ用のキャンバス拡張機能
 - `.github/skills/`: 開始、工程の進め方、調査、要件とのつながり、実装、確認の手順（`/hve-kickoff` で開始の手順を呼べます）
 - `.github/instructions/`: 文書やコードを書くときのルール
 - `docs/templates/`: 文書のひな形
