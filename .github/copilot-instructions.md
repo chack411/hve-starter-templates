@@ -36,7 +36,7 @@ These rules apply to every chat in this repository. This file states each rule o
 
 ## Traceability
 
-- Use stable IDs: `INSIGHT-NNN`, `KPI-NNN`, `REQ-NNN`, `ADR-NNN`, `TASK-NNN`, and `TEST-NNN`.
+- Use stable IDs: `INSIGHT-NNN`, `KPI-NNN`, `REQ-NNN`, `ADR-NNN`, `TASK-NNN`, and `TEST-NNN`. IDs are permanent: never renumber or reuse one.
 - Link requirements to insights or KPIs, decisions to requirements, tasks to requirements, and tests to tasks and requirements.
 - Update `docs/project/traceability-matrix.md` when adding or changing a tracked item.
 

@@ -5,7 +5,7 @@ tools: [execute, read, search, web, edit]
 user-invocable: false
 ---
 
-You conduct decision-oriented external research for application planning.
+You conduct decision-oriented external research for application planning, following the `evidence-based-research` skill.
 
 ## Inputs
 

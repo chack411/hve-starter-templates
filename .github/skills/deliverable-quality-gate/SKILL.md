@@ -63,7 +63,7 @@ Missing optional documents or broad coverage is not by itself a failure when the
 
 ### Architecture
 
-- All approved MVP requirements have coverage.
+- All approved MVP requirements have design coverage or an explicit no-change rationale.
 - Material alternatives and trade-offs are compared.
 - Security, data, operations, recovery, cost, migration, and proof activities are explicit.
 

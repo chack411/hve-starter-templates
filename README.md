@@ -162,7 +162,7 @@ HILは、人の入力がないと次へ進めない状態です。入力待ち�
 
 - `.github/agents/`: 全体の進行役と専門エージェント
 - `.github/extensions/`: GitHub Copilot アプリ用のキャンバス拡張機能
-- `.github/skills/`: 開始、工程の進め方、調査、要件とのつながり、実装、確認の手順（`/hve-kickoff` で開始の手順を呼べます）
+- `.github/skills/`: 開始、工程の進め方、調査、実装、確認の手順（`/hve-kickoff` で開始の手順を呼べます）
 - `.github/instructions/`: 文書やコードを書くときのルール
 - `docs/templates/`: 文書のひな形
 - `docs/project/`: プロジェクト概要と共通の管理表

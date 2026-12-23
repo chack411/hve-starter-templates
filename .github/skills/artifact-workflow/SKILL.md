@@ -50,7 +50,7 @@ These rules apply in both modes. They exist because speed pressure tends to caus
    - クラウド構成 (準備) with 実装準備 and 実装.
 
    Everything else runs in order.
-5. **Shared files and IDs.** `docs/project-status.md` and `docs/project/traceability-matrix.md` may be edited by parallel workers. Re-read the file immediately before each edit and change only your own rows. When parallel work creates IDs of the same type, the Lead reserves them in each handoff and writes them in the `作業` column of that `作業ログ` row, for example `予約ID: TEST-002`. Use your reserved IDs; when choosing a new ID, skip every ID reserved in `作業ログ`.
+5. **Shared files and IDs.** `docs/project-status.md` and `docs/project/traceability-matrix.md` may be edited by parallel workers. Re-read the file immediately before each edit and change only your own rows. When parallel work creates IDs of the same type, the Lead reserves them in each handoff and writes them in the `作業` column of that `作業ログ` row, for example `予約ID: TEST-002`. Use your reserved IDs. Otherwise, take the next ID that is unused in the artifacts and the traceability matrix, and skip every ID reserved in `作業ログ`.
 6. **Close, check, then start.** Close each process in this order, and start work that depends on it only after the last step:
    1. The owner returns, and its outputs meet rule 3.
    2. The Lead runs the transition check below. If any item fails, send the work back to its owner.
