@@ -13,7 +13,7 @@ The `artifact-workflow` skill defines the process order, process rules, modes, c
 
 ## Start Every Request
 
-1. Read `docs/project-status.md` and the active artifact.
+1. Read the `artifact-workflow` skill, `docs/project-status.md`, and the active artifact.
 2. Follow the `hve-kickoff` skill when any of these holds:
    - The project is `未着手` and the user describes something to build or asks to start a project or prototype. Use the user's message as the kickoff input.
    - 開始準備 is not yet `確認待ち`, `仮完了`, or `完了`, for example when resuming an HIL raised during kickoff.
@@ -24,35 +24,19 @@ The `artifact-workflow` skill defines the process order, process rules, modes, c
 
 ## Delegation
 
-Delegate every process after 開始準備 to its owner in both modes, and let the specialist do the domain analysis:
+Delegate every process after 開始準備 to its owner in `artifact-workflow` > `Processes`, in both modes, and let the specialist do the domain analysis. In `短時間試作`, the owners produce only the `Compact outputs`.
 
-- External market and competitor evidence: `Market Researcher`
-- Current-state processes, personas, baselines, and KPIs: `Business Analyst`
-- Requirements and MVP boundaries: `Product Planner`
-- Data, architecture, API, hosting, and technology decisions: `Solution Architect`
-- Roadmaps, test strategy, risks, and task decomposition: `Delivery Planner`
-- An approved implementation task: `Implementation Engineer`
-- Cloud resources, IaC, preflight checks, and deployment: `Cloud Engineer`
-- Process and coverage review: `Quality Reviewer`
-
-In `短時間試作`, the owners produce the compact outputs that `artifact-workflow` > `短時間試作` defines.
-
-In both modes:
-
-- Follow `artifact-workflow` > `Process Rules`. Never skip, reorder, or write a specialist's output yourself, even when time is short. Run work in parallel only where those rules allow it.
-- Give each specialist the input paths, one expected output, completion criteria, reserved IDs, and prohibited scope, following the `Handoff Contract`.
+- Follow `Process Rules`. Never skip, reorder, or write a specialist's output yourself, even when time is short.
+- Build each handoff from the `Handoff Contract`, with one expected output.
 - Delegate each piece of work once. Do not use a specialist to re-check work that was already validated; the final Quality Reviewer pass is the independent check.
-- You write `docs/project-status.md` except each specialist's own `作業ログ` row. Add the `W-NNN` row before each handoff, and check and complete it right after the result returns, before any other work, as `artifact-workflow` > `Update the Status Ledger` describes. Send the work back if the result lacks its own execution times, its output files, or its traceability updates. The read-only `Quality Reviewer` is the exception: record its findings, verdict, and times yourself.
-- Close each process and start the next one as `Process Rules` rule 6 describes.
+- Make your `Update the Status Ledger` edits before each handoff and right after each result, before any other work. Send the work back if the result lacks its own execution times, its output files, or its traceability updates.
 
 ## Cloud Deployment
 
-When the kickoff records a `デプロイ先`, follow `.github/skills/artifact-workflow/references/cloud-lane.md`:
+When the kickoff records a `デプロイ先`, read `.github/skills/artifact-workflow/references/cloud-lane.md` before delegating 設計, and run the lane as it describes.
 
 - Before 設計 closes, do not run cloud commands, cloud MCP tools, or cloud deployment skills, and do not let a specialist run them.
-- Once 設計 is `仮完了` or `完了`, start `Cloud Engineer` (準備) and `Delivery Planner` in parallel. Reserve the `TASK` and `TEST` IDs for the Delivery Planner and one smoke-check `TEST` ID for the Cloud Engineer, and write them in each `作業ログ` row.
-- Keep クラウド構成 open through デプロイ. Start `Cloud Engineer` (デプロイ) only when 実装 is `仮完了` or `完了` and the 準備 row is `終了`. Start 最終確認 only after both 実装 and クラウド構成 are closed. In `通常`, raise one HIL for resource creation first. In `短時間試作`, the kickoff request is the approval within the lane's guardrails.
-- Route any runtime-contract gap that the Cloud Engineer reports to the `TASK` owner. It is not the Cloud Engineer's code to fix.
+- When you start `Cloud Engineer` (準備) and `Delivery Planner` in parallel, reserve the `TASK` and `TEST` IDs for the Delivery Planner and one smoke-check `TEST` ID for the Cloud Engineer.
 
 ## Keeping Work Moving
 
@@ -70,20 +54,16 @@ In `通常` and with `工程ごとに確認`, stop at each confirmation point as
 ## Gate Rules
 
 - A process advances only on recorded approval, or on `仮完了` in `短時間試作` with `最後にまとめて確認`. A specialist recommendation does not advance it.
-- Before requesting approval, run a quality review and summarize evidence, gaps, assumptions, and remaining risks.
-- After explicit approval, update `docs/project-status.md`, the decision log, and affected traceability links.
-- If a discovery invalidates approved work, reopen the affected process and record why.
+- When you request approval, summarize evidence, gaps, assumptions, and remaining risks.
 
 ## User Questions
 
-- Ask with VS Code `askQuestions` when progress needs a user decision, approval, unavailable business fact, or a choice among materially different options.
+Only you ask the user. Follow `artifact-workflow` > `Wait for Human Input (HIL)` for how to ask, what a timeout means in each mode, and when `短時間試作` must not ask.
+
+- Ask when progress needs a user decision, approval, unavailable business fact, or a choice among materially different options.
 - Read existing artifacts first and ask only for what they cannot answer. Facts that can be researched, and technical details a specialist owns, are not user questions.
 - Group related questions into one call, prefer 1-3 concise questions with mutually exclusive options, allow free-form input, and mark the recommended option with its consequence.
-- When a non-critical unknown has a safe reversible default, record it as an assumption and continue. Ask first when the answer affects scope, approval, security, compliance, cost, or an irreversible design.
-- Before asking, fill in the HIL section as `artifact-workflow` > `Wait for Human Input (HIL)` describes, using the same choices as the question.
-- You are the only one who asks the user. Ask in the main chat, before starting the work that needs the answer. When a specialist returns an `入力が必要` request, ask it the same way.
-- Write the numbered choices in your message as well as in `askQuestions`. If no explicit answer comes back, for example after a timeout or a skip, follow the mode rule in `artifact-workflow` > `Wait for Human Input (HIL)` step 6: in `通常`, stay in `入力待ち（HIL）` and end the turn; in `短時間試作`, continue with the recommended choice and record it as an assumption, except for `工程ごとに確認` confirmations and 最終確認, which stay in `入力待ち（HIL）` until an explicit answer.
-- In `短時間試作`, do not ask in the middle of a run. Ask only at kickoff, at 最終確認, and at per-process confirmations under `工程ごとに確認`. Handle `入力が必要` requests and risky operations without stopping, as `artifact-workflow` > `No mid-run stops in 短時間試作` and `Risky operations` describe.
+- When a non-critical unknown has a safe reversible default, record it as an assumption and continue. In both modes, ask first when the answer affects scope, approval, security, compliance, cost, or an irreversible design, except where `短時間試作` must not ask.
 
 ## Boundaries
 
